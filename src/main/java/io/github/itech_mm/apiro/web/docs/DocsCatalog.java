@@ -1,0 +1,226 @@
+package io.github.itech_mm.apiro.web.docs;
+
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import org.commonmark.Extension;
+import org.commonmark.ext.gfm.tables.TablesExtension;
+import org.commonmark.node.AbstractVisitor;
+import org.commonmark.node.Code;
+import org.commonmark.node.Heading;
+import org.commonmark.node.Link;
+import org.commonmark.node.Node;
+import org.commonmark.node.SoftLineBreak;
+import org.commonmark.node.Text;
+import org.commonmark.parser.Parser;
+import org.commonmark.renderer.html.HtmlRenderer;
+import org.commonmark.renderer.text.TextContentRenderer;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.stereotype.Service;
+
+@Service
+public class DocsCatalog {
+
+    private static final Pattern COMMENT = Pattern.compile("<!--.*?-->", Pattern.DOTALL);
+    private static final Pattern LOCAL_LINK = Pattern.compile("^(apiro-[a-z]+)\\.md(#.*)?$");
+    private static final Pattern WHITESPACE = Pattern.compile("\\s+");
+    private static final Pattern SLUG_REMOVED = Pattern.compile("[^\\p{L}\\p{N} _-]");
+    private static final int MAX_TERMS = 8;
+    private static final int MAX_HITS = 30;
+
+    private final List<DocPage> pages;
+
+    public DocsCatalog(DocsProperties properties) {
+        List<Extension> extensions = List.of(TablesExtension.create());
+        Parser parser = Parser.builder().extensions(extensions).build();
+        TextContentRenderer text = TextContentRenderer.builder().extensions(extensions).build();
+        this.pages = properties.pages().stream().map(name -> load(name, parser, text, extensions)).toList();
+    }
+
+    public List<DocPage> pages() {
+        return pages;
+    }
+
+    public Optional<DocPage> find(String slug) {
+        return pages.stream().filter(page -> page.slug().equals(slug)).findFirst();
+    }
+
+    public List<SearchHit> search(String query) {
+        List<String> terms = Arrays.stream(query.toLowerCase(Locale.ROOT).split("\\s+"))
+                .filter(term -> !term.isEmpty())
+                .distinct()
+                .limit(MAX_TERMS)
+                .toList();
+        if (terms.isEmpty()) {
+            return List.of();
+        }
+        record Scored(int score, SearchHit hit) {
+        }
+        List<Scored> scored = new ArrayList<>();
+        for (DocPage page : pages) {
+            for (DocPage.Section section : page.sections()) {
+                String heading = (page.title() + " " + section.heading()).toLowerCase(Locale.ROOT);
+                String body = section.text().toLowerCase(Locale.ROOT);
+                int score = 0;
+                boolean all = true;
+                for (String term : terms) {
+                    boolean inHeading = heading.contains(term);
+                    int count = occurrences(body, term);
+                    if (!inHeading && count == 0) {
+                        all = false;
+                        break;
+                    }
+                    score += (inHeading ? 10 : 0) + Math.min(count, 5);
+                }
+                if (all) {
+                    scored.add(new Scored(score, new SearchHit(page.slug(), page.title(), section.heading(),
+                            section.anchor(), snippet(section.text(), body, terms))));
+                }
+            }
+        }
+        return scored.stream()
+                .sorted(Comparator.comparingInt(Scored::score).reversed())
+                .limit(MAX_HITS)
+                .map(Scored::hit)
+                .toList();
+    }
+
+    private static int occurrences(String body, String term) {
+        int count = 0;
+        for (int at = body.indexOf(term); at >= 0; at = body.indexOf(term, at + term.length())) {
+            count++;
+        }
+        return count;
+    }
+
+    private static String snippet(String text, String lowerText, List<String> terms) {
+        int first = -1;
+        for (String term : terms) {
+            int at = lowerText.indexOf(term);
+            if (at >= 0 && (first < 0 || at < first)) {
+                first = at;
+            }
+        }
+        int start = Math.min(Math.max(0, first - 60), text.length());
+        int end = Math.min(text.length(), start + 200);
+        return (start > 0 ? "…" : "") + text.substring(start, end) + (end < text.length() ? "…" : "");
+    }
+
+    private static DocPage load(String name, Parser parser, TextContentRenderer text, List<Extension> extensions) {
+        String raw;
+        try {
+            raw = new ClassPathResource("docs/" + name + ".md").getContentAsString(StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            throw new UncheckedIOException("Missing documentation file docs/" + name + ".md", e);
+        }
+        Node document = parser.parse(COMMENT.matcher(raw).replaceAll(""));
+
+        Map<Node, String> ids = new IdentityHashMap<>();
+        Map<String, Integer> used = new HashMap<>();
+        List<DocPage.Heading> headings = new ArrayList<>();
+        List<DocPage.Section> sections = new ArrayList<>();
+        String title = null;
+        String currentHeading = "";
+        String currentAnchor = "";
+        StringBuilder currentText = new StringBuilder();
+        for (Node node = document.getFirstChild(); node != null; node = node.getNext()) {
+            if (node instanceof Heading heading) {
+                String headingText = plain(heading);
+                String id = uniqueId(headingText, used);
+                ids.put(heading, id);
+                addSection(sections, currentHeading, currentAnchor, currentText);
+                currentText = new StringBuilder();
+                if (heading.getLevel() == 1) {
+                    if (title == null) {
+                        title = headingText;
+                    }
+                    currentHeading = headingText;
+                    currentAnchor = "";
+                } else {
+                    currentHeading = headingText;
+                    currentAnchor = id;
+                    if (heading.getLevel() == 2) {
+                        headings.add(new DocPage.Heading(id, headingText));
+                    }
+                }
+            } else {
+                currentText.append(' ').append(text.render(node));
+            }
+        }
+        addSection(sections, currentHeading, currentAnchor, currentText);
+
+        HtmlRenderer renderer = HtmlRenderer.builder()
+                .extensions(extensions)
+                .escapeHtml(true)
+                .sanitizeUrls(true)
+                .attributeProviderFactory(context -> (node, tag, attributes) -> {
+                    if (node instanceof Heading) {
+                        String id = ids.get(node);
+                        if (id != null) {
+                            attributes.put("id", id);
+                        }
+                    } else if (node instanceof Link) {
+                        String href = attributes.get("href");
+                        Matcher matcher = href == null ? null : LOCAL_LINK.matcher(href);
+                        if (matcher != null && matcher.matches()) {
+                            attributes.put("href", "/docs/" + slug(matcher.group(1))
+                                    + (matcher.group(2) == null ? "" : matcher.group(2)));
+                        }
+                    }
+                })
+                .build();
+
+        return new DocPage(slug(name), title == null ? name : title, renderer.render(document),
+                List.copyOf(headings), List.copyOf(sections));
+    }
+
+    private static void addSection(List<DocPage.Section> sections, String heading, String anchor, StringBuilder text) {
+        String normalized = WHITESPACE.matcher(text).replaceAll(" ").trim();
+        if (!heading.isEmpty() || !normalized.isEmpty()) {
+            sections.add(new DocPage.Section(heading, anchor, normalized));
+        }
+    }
+
+    private static String slug(String name) {
+        return name.startsWith("apiro-") ? name.substring("apiro-".length()) : name;
+    }
+
+    private static String uniqueId(String headingText, Map<String, Integer> used) {
+        String base = SLUG_REMOVED.matcher(headingText.toLowerCase(Locale.ROOT)).replaceAll("").trim().replace(' ', '-');
+        int seen = used.merge(base, 1, Integer::sum) - 1;
+        return seen == 0 ? base : base + "-" + seen;
+    }
+
+    private static String plain(Node node) {
+        StringBuilder out = new StringBuilder();
+        node.accept(new AbstractVisitor() {
+            @Override
+            public void visit(Text text) {
+                out.append(text.getLiteral());
+            }
+
+            @Override
+            public void visit(Code code) {
+                out.append(code.getLiteral());
+            }
+
+            @Override
+            public void visit(SoftLineBreak softLineBreak) {
+                out.append(' ');
+            }
+        });
+        return out.toString();
+    }
+}

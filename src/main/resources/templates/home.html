@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Apiro: API client for Spring applications', 'Apiro builds a request project from your Spring application, ready to send from the desktop app or the command line.')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main>
+    <section class="hero">
+        <div class="wrap hero-grid">
+            <div>
+                <h1>Your Spring endpoints, ready to send</h1>
+                <p class="lead">Apiro is an API client that builds a project from your application, so you don't type each method, path, parameter and body by hand.</p>
+                <p class="actions">
+                    <a class="button" href="#setup">Set up your application</a>
+                    <a class="button secondary" href="#features">See what it does</a>
+                </p>
+            </div>
+            <figure class="terminal">
+                <figcaption>Example</figcaption>
+<pre><code>&gt; apiro import shop --token &lt;token&gt; ^
+    --from http://localhost:8080/apiro/manifest
+
+&gt; apiro list shop
+Requests
+  3f0c9a52-...  POST  Auth / login
+  a84e21c7-...  GET   Orders / getOrder
+
+&gt; apiro send shop &lt;request-id&gt; -e dev</code></pre>
+            </figure>
+        </div>
+    </section>
+
+    <section class="band" id="features">
+        <div class="wrap">
+            <h2>What Apiro does</h2>
+            <ul class="cards">
+                <li>
+                    <h3>Imports your application</h3>
+                    <p>Creates requests with their methods, paths, parameters, sample bodies and authorization.</p>
+                </li>
+                <li>
+                    <h3>Stays up to date</h3>
+                    <p>Import again when your code changes. New requests are added, changed ones are updated and nothing is deleted.</p>
+                </li>
+                <li>
+                    <h3>Switches environments</h3>
+                    <p>Keep values such as the server address in environments and choose one when you send.</p>
+                </li>
+                <li>
+                    <h3>Runs scenarios</h3>
+                    <p>In the desktop app, chain requests, pass values between them, check the results and repeat runs with CSV data.</p>
+                </li>
+                <li>
+                    <h3>Works in a terminal</h3>
+                    <p>List, inspect and send requests from the command line or a script, with exit codes for failures.</p>
+                </li>
+                <li>
+                    <h3>Keeps projects in files</h3>
+                    <p>Each project is a single <code>.apiro.json</code> file on your computer.</p>
+                </li>
+            </ul>
+        </div>
+    </section>
+
+    <section id="setup">
+        <div class="wrap narrow">
+            <h2>Set up a Spring Boot application</h2>
+            <ol class="steps">
+                <li>
+                    <h3>Add the starter</h3>
+<pre><code>&lt;dependency&gt;
+    &lt;groupId&gt;io.github.itech-mm.apiro&lt;/groupId&gt;
+    &lt;artifactId&gt;apiro-spring-boot-starter&lt;/artifactId&gt;
+    &lt;version&gt;[[${site.sdkVersion()}]]&lt;/version&gt;
+&lt;/dependency&gt;</code></pre>
+                </li>
+                <li>
+                    <h3>Turn it on in development</h3>
+                    <p>Add this to the properties file of your development profile:</p>
+<pre><code>apiro.enabled=true</code></pre>
+                </li>
+                <li>
+                    <h3>Get the access token</h3>
+                    <p>Set <code>apiro.token</code>, or copy the generated token from the startup log. If your application uses Spring Security, allow <code>/apiro/manifest</code>.</p>
+                </li>
+                <li>
+                    <h3>Import the project</h3>
+<pre><code>apiro import shop --from http://localhost:8080/apiro/manifest --token &lt;token&gt;</code></pre>
+                </li>
+            </ol>
+            <p class="note">Without Spring Boot, add <code>apiro-spring-webmvc</code> and put <code>@EnableApiro</code> on a configuration class. The SDK needs Java 8 or later and is tested with Spring Boot 2.7 to 4.1 and Spring Framework 5.3 to 7.0.</p>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

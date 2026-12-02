@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Page not found - Apiro', 'Page not found')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="message">
+    <div class="wrap narrow">
+        <h1>Page not found</h1>
+        <p>The address may be wrong, or the page may have moved.</p>
+        <p class="actions"><a class="button" th:href="@{/}">Go to the home page</a></p>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

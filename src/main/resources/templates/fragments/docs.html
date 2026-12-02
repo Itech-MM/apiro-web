@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<aside class="docs-nav" th:fragment="sidebar(pages, active, query)">
+    <form class="docs-search" role="search" method="get" th:action="@{/docs/search}">
+        <label class="visually-hidden" for="doc-search">Search the docs</label>
+        <input id="doc-search" type="search" name="q" maxlength="100" placeholder="Search the docs" th:value="${query}">
+    </form>
+    <nav aria-label="Documentation">
+        <ul>
+            <li th:each="p : ${pages}">
+                <a th:href="@{/docs/{slug}(slug=${p.slug()})}" th:text="${p.title()}" th:aria-current="${p.slug() == active} ? 'page'">Page</a>
+                <ul th:if="${p.slug() == active}">
+                    <li th:each="h : ${p.headings()}">
+                        <a th:href="'#' + ${h.id()}" th:text="${h.text()}">Heading</a>
+                    </li>
+                </ul>
+            </li>
+        </ul>
+    </nav>
+</aside>
+</body>
+</html>
