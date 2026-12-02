@@ -1,13 +1,18 @@
 package io.github.itech_mm.apiro.web.docs;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HexFormat;
 import java.util.IdentityHashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -15,11 +20,16 @@ import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import javax.imageio.ImageIO;
+import javax.imageio.ImageReader;
+import javax.imageio.stream.ImageInputStream;
+
 import org.commonmark.Extension;
 import org.commonmark.ext.gfm.tables.TablesExtension;
 import org.commonmark.node.AbstractVisitor;
 import org.commonmark.node.Code;
 import org.commonmark.node.Heading;
+import org.commonmark.node.Image;
 import org.commonmark.node.Link;
 import org.commonmark.node.Node;
 import org.commonmark.node.SoftLineBreak;
@@ -37,6 +47,7 @@ public class DocsCatalog {
     private static final Pattern LOCAL_LINK = Pattern.compile("^(apiro-[a-z]+)\\.md(#.*)?$");
     private static final Pattern WHITESPACE = Pattern.compile("\\s+");
     private static final Pattern SLUG_REMOVED = Pattern.compile("[^\\p{L}\\p{N} _-]");
+    private static final Pattern IMAGE_TEXT = Pattern.compile("\"([^\"]*)\" \\(/images/[^)]*\\)");
     private static final int MAX_TERMS = 8;
     private static final int MAX_HITS = 30;
 
@@ -156,7 +167,7 @@ public class DocsCatalog {
                     }
                 }
             } else {
-                currentText.append(' ').append(text.render(node));
+                currentText.append(' ').append(IMAGE_TEXT.matcher(text.render(node)).replaceAll("$1"));
             }
         }
         addSection(sections, currentHeading, currentAnchor, currentText);
@@ -171,6 +182,8 @@ public class DocsCatalog {
                         if (id != null) {
                             attributes.put("id", id);
                         }
+                    } else if (node instanceof Image) {
+                        decorate(attributes);
                     } else if (node instanceof Link) {
                         String href = attributes.get("href");
                         Matcher matcher = href == null ? null : LOCAL_LINK.matcher(href);
@@ -184,6 +197,35 @@ public class DocsCatalog {
 
         return new DocPage(slug(name), title == null ? name : title, renderer.render(document),
                 List.copyOf(headings), List.copyOf(sections));
+    }
+
+    private static void decorate(Map<String, String> attributes) {
+        attributes.put("loading", "lazy");
+        attributes.put("decoding", "async");
+        String src = attributes.get("src");
+        if (src == null || !src.startsWith("/images/") || src.contains("..")) {
+            return;
+        }
+        try {
+            byte[] bytes = new ClassPathResource("static" + src).getContentAsByteArray();
+            try (ImageInputStream stream = ImageIO.createImageInputStream(new ByteArrayInputStream(bytes))) {
+                Iterator<ImageReader> readers = ImageIO.getImageReaders(stream);
+                if (readers.hasNext()) {
+                    ImageReader reader = readers.next();
+                    try {
+                        reader.setInput(stream);
+                        attributes.put("width", String.valueOf(reader.getWidth(0)));
+                        attributes.put("height", String.valueOf(reader.getHeight(0)));
+                    } finally {
+                        reader.dispose();
+                    }
+                }
+            }
+            byte[] digest = MessageDigest.getInstance("SHA-256").digest(bytes);
+            attributes.put("src", src + "?v=" + HexFormat.of().formatHex(digest, 0, 5));
+        } catch (IOException | NoSuchAlgorithmException e) {
+            attributes.put("src", src);
+        }
     }
 
     private static void addSection(List<DocPage.Section> sections, String heading, String anchor, StringBuilder text) {

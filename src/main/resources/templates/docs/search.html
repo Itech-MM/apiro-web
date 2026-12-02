@@ -4,7 +4,7 @@
 <body>
 <header th:replace="~{fragments/layout :: header}"></header>
 
-<main class="docs-layout">
+<main id="content" class="docs-layout">
     <aside th:replace="~{fragments/docs :: sidebar(${pages}, ${active}, ${query})}"></aside>
     <article class="doc">
         <h1>Search the docs</h1>

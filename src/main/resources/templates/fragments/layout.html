@@ -3,13 +3,19 @@
 <head th:fragment="head(title, description)">
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
     <title th:text="${title}">Apiro</title>
     <meta name="description" th:content="${description}">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Apiro">
+    <meta property="og:title" th:content="${title}">
+    <meta property="og:description" th:content="${description}">
     <link rel="icon" type="image/png" th:href="@{/images/logo-32.png}">
     <link rel="stylesheet" th:href="@{/css/site.css}">
 </head>
 <body>
 <header class="site-header" th:fragment="header">
+    <a class="skip-link" href="#content">Skip to content</a>
     <div class="wrap">
         <a class="brand" th:href="@{/}">
             <img th:src="@{/images/logo-128.png}" alt="" width="32" height="32">
@@ -26,9 +32,10 @@
 <footer class="site-footer" th:fragment="footer">
     <div class="wrap">
         <span>The Apiro SDK is licensed under Apache 2.0.</span>
-        <nav aria-label="Footer" th:if="${site != null}">
-            <a th:href="${site.sdkRepositoryUrl()}">GitHub</a>
-            <a th:href="${site.sdkArtifactUrl()}">Maven Central</a>
+        <nav aria-label="Footer">
+            <a th:href="@{/docs}">Docs</a>
+            <a th:if="${site != null}" th:href="${site.sdkRepositoryUrl()}">GitHub</a>
+            <a th:if="${site != null}" th:href="${site.sdkArtifactUrl()}">Maven Central</a>
         </nav>
     </div>
 </footer>

@@ -1,70 +1,146 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Apiro: API client for Spring applications', 'Apiro builds a request project from your Spring application, ready to send from the desktop app or the command line.')}"></head>
+<head th:replace="~{fragments/layout :: head('Apiro: Test APIs. Automate Workflows. Stay in Control.', 'Apiro is a developer-focused API testing and orchestration tool built to make API execution, validation, and workflow automation simpler.')}"></head>
 <body>
 <header th:replace="~{fragments/layout :: header}"></header>
 
-<main>
+<main id="content">
     <section class="hero">
-        <div class="wrap hero-grid">
-            <div>
-                <h1>Your Spring endpoints, ready to send</h1>
-                <p class="lead">Apiro is an API client that builds a project from your application, so you don't type each method, path, parameter and body by hand.</p>
-                <p class="actions">
+        <div class="wrap">
+            <div data-enter>
+                <p class="pill" style="--i: 0">Works with Spring Boot 2.7 to 4.1</p>
+                <h1 style="--i: 1"><span>Test APIs.</span> <span>Automate Workflows.</span> <span class="grad">Stay in Control.</span></h1>
+                <p class="lead" style="--i: 2">Apiro is a developer-focused API testing and orchestration tool built to make API execution, validation, and workflow automation simpler.</p>
+                <p class="sub" style="--i: 3">From individual HTTP requests to stateful multi-step scenarios, Apiro gives developers the tools to test APIs and understand exactly what happens during execution.</p>
+                <p class="actions" style="--i: 4">
                     <a class="button" href="#setup">Set up your application</a>
-                    <a class="button secondary" href="#features">See what it does</a>
+                    <a class="button secondary" th:href="@{/docs}">Read the docs</a>
                 </p>
+                <p class="tagline" style="--i: 5">Test with confidence. Automate with control.</p>
             </div>
-            <figure class="terminal">
-                <figcaption>Example</figcaption>
-<pre><code>&gt; apiro import shop --token &lt;token&gt; ^
-    --from http://localhost:8080/apiro/manifest
-
-&gt; apiro list shop
-Requests
-  3f0c9a52-...  POST  Auth / login
-  a84e21c7-...  GET   Orders / getOrder
-
-&gt; apiro send shop &lt;request-id&gt; -e dev</code></pre>
-            </figure>
+            <div class="shot" tabindex="0">
+                <img th:src="@{/images/desktop/home-main-window.png}" width="1279" height="671" fetchpriority="high" decoding="async"
+                     alt="Apiro Desktop with the request tree on the left, a request open in the center and its response below">
+            </div>
         </div>
     </section>
 
-    <section class="band" id="features">
+    <section>
         <div class="wrap">
-            <h2>What Apiro does</h2>
-            <ul class="cards">
+            <div class="section-head">
+                <h2>One project, three ways in</h2>
+            </div>
+            <ul class="paths">
                 <li>
-                    <h3>Imports your application</h3>
-                    <p>Creates requests with their methods, paths, parameters, sample bodies and authorization.</p>
+                    <a class="path" th:href="@{/docs/desktop}">
+                        <h3>Apiro Desktop</h3>
+                        <p>Explore, send and test your application's API, then chain requests into scenarios.</p>
+                        <span>Read the desktop guide</span>
+                    </a>
                 </li>
                 <li>
-                    <h3>Stays up to date</h3>
-                    <p>Import again when your code changes. New requests are added, changed ones are updated and nothing is deleted.</p>
+                    <a class="path" th:href="@{/docs/cli}">
+                        <h3>Apiro CLI</h3>
+                        <p>Look up and send your application's API requests from a terminal, scripts and CI.</p>
+                        <span>Read the CLI guide</span>
+                    </a>
                 </li>
                 <li>
-                    <h3>Switches environments</h3>
-                    <p>Keep values such as the server address in environments and choose one when you send.</p>
-                </li>
-                <li>
-                    <h3>Runs scenarios</h3>
-                    <p>In the desktop app, chain requests, pass values between them, check the results and repeat runs with CSV data.</p>
-                </li>
-                <li>
-                    <h3>Works in a terminal</h3>
-                    <p>List, inspect and send requests from the command line or a script, with exit codes for failures.</p>
-                </li>
-                <li>
-                    <h3>Keeps projects in files</h3>
-                    <p>Each project is a single <code>.apiro.json</code> file on your computer.</p>
+                    <a class="path" th:href="@{/docs/sdk}">
+                        <h3>Apiro SDK</h3>
+                        <p>Let your Spring application describe its own API to Apiro with one dependency.</p>
+                        <span>Read the SDK guide</span>
+                    </a>
                 </li>
             </ul>
         </div>
     </section>
 
-    <section id="setup">
-        <div class="wrap narrow">
-            <h2>Set up a Spring Boot application</h2>
+    <section class="band" id="features">
+        <div class="wrap split">
+            <div>
+                <h2>Imports your application</h2>
+                <p>Creates requests with their methods, paths, parameters, sample bodies and authorization.</p>
+                <ul class="checks">
+                    <li>Reads the routes Spring has registered</li>
+                    <li>No API description to write by hand</li>
+                    <li>Off by default and protected by a token</li>
+                </ul>
+            </div>
+            <div class="shot" tabindex="0">
+                <img th:src="@{/images/desktop/home-import.png}" width="1279" height="671" loading="lazy" decoding="async"
+                     alt="The review step after loading a manifest, with the endpoints selected for import">
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <div class="wrap split reverse">
+            <div>
+                <h2>Runs scenarios</h2>
+                <p>In the desktop app, chain requests, pass values between them, check the results and repeat runs with CSV data.</p>
+                <ul class="checks">
+                    <li>Extract values from one response for the next step</li>
+                    <li>Assert on status, headers, body and time</li>
+                    <li>Branch on the result of a step</li>
+                </ul>
+            </div>
+            <div class="shot" tabindex="0">
+                <img th:src="@{/images/desktop/home-scenario.png}" width="1276" height="673" loading="lazy" decoding="async"
+                     alt="A scenario in diagram view with several connected steps">
+            </div>
+        </div>
+    </section>
+
+    <section class="band">
+        <div class="wrap split">
+            <div>
+                <h2>Works in a terminal</h2>
+                <p>List, inspect and send requests from the command line or a script, with exit codes for failures.</p>
+                <ul class="checks">
+                    <li>Same project files as the desktop app</li>
+                    <li>Change a request for one send only</li>
+                    <li>Made for scripts and CI</li>
+                </ul>
+            </div>
+            <div class="shot" tabindex="0">
+                <img th:src="@{/images/desktop/cli-send.png}" width="1279" height="375" loading="lazy" decoding="async"
+                     alt="A terminal running apiro list and apiro send with a formatted JSON response">
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <div class="wrap">
+            <div class="section-head">
+                <h2>Your projects stay in your hands</h2>
+            </div>
+            <ul class="bento">
+                <li>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg>
+                    <h3>Keeps projects in files</h3>
+                    <p>Each project is a single <code>.apiro.json</code> file on your computer.</p>
+                </li>
+                <li>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
+                    <h3>Switches environments</h3>
+                    <p>Keep values such as the server address in environments and choose one when you send.</p>
+                </li>
+                <li>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.9-3M4 5v4h4"/><path d="M4 13a8 8 0 0 0 14.9 3M20 19v-4h-4"/></svg>
+                    <h3>Stays up to date</h3>
+                    <p>Import again when your code changes. New requests are added, changed ones are updated and nothing is deleted.</p>
+                </li>
+            </ul>
+        </div>
+    </section>
+
+    <section class="band" id="setup">
+        <div class="wrap stack">
+            <div>
+                <h2>Set up a Spring Boot application</h2>
+                <p class="note">Without Spring Boot, add <code>apiro-spring-webmvc</code> and put <code>@EnableApiro</code> on a configuration class. The SDK needs Java 8 or later and is tested with Spring Boot 2.7 to 4.1 and Spring Framework 5.3 to 7.0.</p>
+            </div>
             <ol class="steps">
                 <li>
                     <h3>Add the starter</h3>
@@ -88,7 +164,19 @@ Requests
 <pre><code>apiro import shop --from http://localhost:8080/apiro/manifest --token &lt;token&gt;</code></pre>
                 </li>
             </ol>
-            <p class="note">Without Spring Boot, add <code>apiro-spring-webmvc</code> and put <code>@EnableApiro</code> on a configuration class. The SDK needs Java 8 or later and is tested with Spring Boot 2.7 to 4.1 and Spring Framework 5.3 to 7.0.</p>
+        </div>
+    </section>
+
+    <section>
+        <div class="wrap">
+            <div class="closing-card">
+                <h2>Test with confidence. Automate with control.</h2>
+                <p>The docs cover the desktop app, the command line and the SDK.</p>
+                <p class="actions">
+                    <a class="button" th:href="@{/docs}">Read the docs</a>
+                    <a class="button secondary" th:if="${site != null}" th:href="${site.sdkRepositoryUrl()}">View the SDK on GitHub</a>
+                </p>
+            </div>
         </div>
     </section>
 </main>

@@ -149,6 +149,8 @@ apiro send shop <request-id> -e dev
 
 The response body is printed, with a status line showing the status, time and size. No environment is used unless you choose one with `-e`.
 
+![Terminal showing the apiro list and apiro send commands with a formatted response](/images/desktop/cli-send.png)
+
 | Option | What it does |
 |---|---|
 | `-e`, `--env <name>` | Uses the values of this environment |

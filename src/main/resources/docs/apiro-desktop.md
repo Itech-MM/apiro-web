@@ -49,6 +49,8 @@ Apiro Desktop is an app for exploring, sending and testing your application's AP
 
 ## The window
 
+![Apiro Desktop main window with the request tree on the left, the request editor in the center and the response panel below it](/images/desktop/desktop-window.png)
+
 | Area | What it does |
 |---|---|
 | Request tree (left) | Your folders, requests and scenarios. Drag to reorder or move |
@@ -69,11 +71,15 @@ A project is one file ending in `.apiro.json`. It holds your requests, folders, 
 | Switch between open projects | Use the project picker, or search with **Ctrl+K** |
 | Save | Changes are saved automatically. **Ctrl+S** saves right away |
 
+![Search dialog listing requests, folders, environments and variables across the open projects](/images/desktop/desktop-search.png)
+
 Project settings (name, base URL, authorization, headers, variables, request defaults and where the manifest comes from) are in **Project Settings**.
 
 ## Create a project from your application
 
 Apiro creates a project from your application's manifest, a description of its endpoints that your application publishes.
+
+![New project dialog with the choice between a running application and a manifest file](/images/desktop/desktop-new-project.png)
 
 1. **New project**, then enter a name and where to save it.
 2. Choose where to read the manifest from:
@@ -109,6 +115,8 @@ A request has a method, a URL and these parts:
 
 Send with **Ctrl+Enter**. The response panel shows the status, time and size, the headers, and the body. JSON is formatted for you.
 
+![Request editor with the query, headers, authorization and body sections above the response](/images/desktop/desktop-request-editor.png)
+
 To create your own request: **New request** (**Ctrl+N**) or **New folder**. Press **F2** to rename and **Delete** to remove an item in the tree.
 
 ### Imported requests
@@ -118,6 +126,8 @@ Requests from your application come with their parameters, body shape and valida
 ## Variables
 
 Write `${name}` in a URL, parameter, header, authorization or body. Type `${` in any field to get a list of variables to insert. Variables that are defined are highlighted, and unknown ones are marked so you can fix them before sending.
+
+![List of variable suggestions that opens when you type a dollar sign and an opening brace](/images/desktop/desktop-variables.png)
 
 Variables can be defined on:
 
@@ -146,6 +156,8 @@ An environment is a named set of values, for example one for your test server an
 
 Open **Environments** to add, rename or remove them. Use **Switch environment** to choose which one requests use.
 
+![Environments page with the values of the active environment](/images/desktop/desktop-environments.png)
+
 ## Authorization
 
 Set authorization once on the project or a folder, and let requests inherit it. A request can override it.
@@ -173,6 +185,8 @@ A scenario runs a series of requests in order, passing values from one to the ne
 1. Create a scenario, then choose **Add step**, or drag requests from the tree into it.
 2. Switch between **List** and **Diagram** views. In the diagram, drag steps to arrange them.
 3. Select a step to edit it.
+
+![Scenario in list view with the settings of the selected step, its extracted values and assertions](/images/desktop/desktop-scenario-steps.png)
 
 ### Step settings
 
@@ -225,13 +239,19 @@ Open **Dataset** to run the steps once per row of a `.csv` or `.tsv` file.
 
 Use columns as `${columnName}`, and also `${_row}`, `${_index}` and `${_total}`. A preview shows the columns and rows before you run.
 
+![Dataset options for a CSV file with a preview of its columns and rows](/images/desktop/desktop-scenario-dataset.png)
+
 ### Run results
 
 Each step shows its status, time, the response, the values extracted, and how many assertions passed. When a dataset runs several passes, results show the pass number, for example **Pass 2/10**. Stop a run at any time with **Stop**. Runs are saved so you can open them later.
 
+![Scenario run results showing the status of each step and the pass number](/images/desktop/desktop-scenario-run.png)
+
 ## History
 
 Every request you send, and every scenario run, is saved in the project's history, with its response. Open **History** to browse and search entries, and to clear them. **Settings** controls how many entries are kept per project. Older entries are dropped when new ones arrive.
+
+![History page listing the requests and scenario runs that were sent](/images/desktop/desktop-history.png)
 
 ## Settings
 
@@ -244,6 +264,8 @@ Open **Settings** for application preferences.
 | History | History size per project |
 
 Request defaults apply when a project, folder or request does not set its own value. Proxy, redirects and timeouts can also be set per project, folder or request.
+
+![Settings dialog with the general, request defaults and history pages](/images/desktop/desktop-settings.png)
 
 ## Keyboard shortcuts
 
