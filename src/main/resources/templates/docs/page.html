@@ -3,12 +3,10 @@
 <head th:replace="~{fragments/layout :: head(${page.title()} + ' - Apiro docs', 'Apiro documentation: ' + ${page.title()})}"></head>
 <body>
 <header th:replace="~{fragments/layout :: header}"></header>
-
 <main id="content" class="docs-layout">
     <aside th:replace="~{fragments/docs :: sidebar(${pages}, ${active}, ${query})}"></aside>
     <article class="doc" th:utext="${page.html()}"></article>
 </main>
-
 <footer th:replace="~{fragments/layout :: footer}"></footer>
 </body>
 </html>

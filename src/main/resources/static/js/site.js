@@ -1,0 +1,64 @@
+(function () {
+    var root = document.documentElement;
+    var toggle = document.getElementById('theme-toggle');
+
+    function currentTheme() {
+        var explicit = root.getAttribute('data-theme');
+        if (explicit === 'light' || explicit === 'dark') {
+            return explicit;
+        }
+        return window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches
+            ? 'light'
+            : 'dark';
+    }
+
+    function syncToggleLabel() {
+        if (!toggle) {
+            return;
+        }
+        var theme = currentTheme();
+        toggle.setAttribute('aria-pressed', theme === 'light' ? 'true' : 'false');
+        toggle.setAttribute('title', theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme');
+    }
+
+    if (toggle) {
+        syncToggleLabel();
+        toggle.addEventListener('click', function () {
+            var next = currentTheme() === 'light' ? 'dark' : 'light';
+            root.setAttribute('data-theme', next);
+            try {
+                localStorage.setItem('apiro-theme', next);
+            } catch (e) {}
+            syncToggleLabel();
+        });
+    }
+
+    var blocks = document.querySelectorAll('.doc pre, .steps pre');
+    blocks.forEach(function (pre) {
+        var code = pre.querySelector('code');
+        if (!code || !navigator.clipboard) {
+            return;
+        }
+        var wrap = document.createElement('div');
+        wrap.className = 'code-block';
+        pre.parentNode.insertBefore(wrap, pre);
+        wrap.appendChild(pre);
+
+        var button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'copy-code';
+        button.textContent = 'Copy';
+        button.setAttribute('aria-label', 'Copy code snippet');
+        button.addEventListener('click', function () {
+            navigator.clipboard.writeText(code.textContent || '').then(function () {
+                button.textContent = 'Copied';
+                button.classList.add('copied');
+                window.setTimeout(function () {
+                    button.textContent = 'Copy';
+                    button.classList.remove('copied');
+                }, 1600);
+            }).catch(function () {});
+        });
+        wrap.appendChild(button);
+    });
+})();

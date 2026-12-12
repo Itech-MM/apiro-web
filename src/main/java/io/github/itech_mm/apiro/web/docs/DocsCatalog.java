@@ -19,11 +19,9 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-
 import javax.imageio.ImageIO;
 import javax.imageio.ImageReader;
 import javax.imageio.stream.ImageInputStream;
-
 import org.commonmark.Extension;
 import org.commonmark.ext.gfm.tables.TablesExtension;
 import org.commonmark.node.AbstractVisitor;
@@ -48,6 +46,11 @@ public class DocsCatalog {
     private static final Pattern WHITESPACE = Pattern.compile("\\s+");
     private static final Pattern SLUG_REMOVED = Pattern.compile("[^\\p{L}\\p{N} _-]");
     private static final Pattern IMAGE_TEXT = Pattern.compile("\"([^\"]*)\" \\(/images/[^)]*\\)");
+    private static final Pattern PLACEHOLDER_PARAGRAPH = Pattern.compile(
+            "<p>\\s*(<img\\b[^>]*data-shot-placeholder=\"([^\"]+)\"[^>]*>)\\s*</p>");
+    private static final Pattern PLACEHOLDER_IMG = Pattern.compile(
+            "<img\\b[^>]*data-shot-placeholder=\"([^\"]+)\"[^>]*>");
+    private static final Pattern ALT_ATTR = Pattern.compile("\\balt=\"([^\"]*)\"");
     private static final int MAX_TERMS = 8;
     private static final int MAX_HITS = 30;
 
@@ -82,20 +85,20 @@ public class DocsCatalog {
         List<Scored> scored = new ArrayList<>();
         for (DocPage page : pages) {
             for (DocPage.Section section : page.sections()) {
-                String heading = (page.title() + " " + section.heading()).toLowerCase(Locale.ROOT);
+                String heading = section.heading().toLowerCase(Locale.ROOT);
                 String body = section.text().toLowerCase(Locale.ROOT);
                 int score = 0;
-                boolean all = true;
+                boolean matchedAll = true;
                 for (String term : terms) {
-                    boolean inHeading = heading.contains(term);
-                    int count = occurrences(body, term);
-                    if (!inHeading && count == 0) {
-                        all = false;
+                    int headingHits = occurrences(heading, term);
+                    int bodyHits = occurrences(body, term);
+                    if (headingHits == 0 && bodyHits == 0) {
+                        matchedAll = false;
                         break;
                     }
-                    score += (inHeading ? 10 : 0) + Math.min(count, 5);
+                    score += headingHits * 10 + Math.min(bodyHits, 5);
                 }
-                if (all) {
+                if (matchedAll) {
                     scored.add(new Scored(score, new SearchHit(page.slug(), page.title(), section.heading(),
                             section.anchor(), snippet(section.text(), body, terms))));
                 }
@@ -195,7 +198,8 @@ public class DocsCatalog {
                 })
                 .build();
 
-        return new DocPage(slug(name), title == null ? name : title, renderer.render(document),
+        String rendered = replaceMissingImagePlaceholders(renderer.render(document));
+        return new DocPage(slug(name), title == null ? name : title, rendered,
                 List.copyOf(headings), List.copyOf(sections));
     }
 
@@ -206,8 +210,13 @@ public class DocsCatalog {
         if (src == null || !src.startsWith("/images/") || src.contains("..")) {
             return;
         }
+        ClassPathResource resource = new ClassPathResource("static" + src);
+        if (!resource.exists()) {
+            attributes.put("data-shot-placeholder", src);
+            return;
+        }
         try {
-            byte[] bytes = new ClassPathResource("static" + src).getContentAsByteArray();
+            byte[] bytes = resource.getContentAsByteArray();
             try (ImageInputStream stream = ImageIO.createImageInputStream(new ByteArrayInputStream(bytes))) {
                 Iterator<ImageReader> readers = ImageIO.getImageReaders(stream);
                 if (readers.hasNext()) {
@@ -226,6 +235,48 @@ public class DocsCatalog {
         } catch (IOException | NoSuchAlgorithmException e) {
             attributes.put("src", src);
         }
+    }
+
+    private static String replaceMissingImagePlaceholders(String html) {
+        String pass1 = replacePattern(html, PLACEHOLDER_PARAGRAPH, true);
+        return replacePattern(pass1, PLACEHOLDER_IMG, false);
+    }
+
+    private static String replacePattern(String html, Pattern pattern, boolean wrappedInParagraph) {
+        Matcher matcher = pattern.matcher(html);
+        StringBuilder out = new StringBuilder();
+        while (matcher.find()) {
+            String imgTag = wrappedInParagraph ? matcher.group(1) : matcher.group(0);
+            String src = wrappedInParagraph ? matcher.group(2) : matcher.group(1);
+            Matcher altMatcher = ALT_ATTR.matcher(imgTag);
+            String alt = altMatcher.find() ? altMatcher.group(1) : "";
+            matcher.appendReplacement(out, Matcher.quoteReplacement(renderPlaceholder(src, alt)));
+        }
+        matcher.appendTail(out);
+        return out.toString();
+    }
+
+    private static String renderPlaceholder(String src, String alt) {
+        String resourcePath = "static" + src;
+        String captionHtml = alt.isBlank()
+                ? "<p class=\"shot-placeholder-caption\">Add a screenshot at <code>" + resourcePath + "</code> to display it here.</p>"
+                : "<p class=\"shot-placeholder-caption\">" + alt + "</p>";
+        return "<figure class=\"shot shot-placeholder doc-shot-placeholder\">"
+                + "<div class=\"shot-placeholder-bar\">"
+                + "<span class=\"shot-dots\" aria-hidden=\"true\"><span></span><span></span><span></span></span>"
+                + "<code class=\"shot-filename\">" + resourcePath + "</code>"
+                + "<span class=\"shot-kind\">Screenshot placeholder</span>"
+                + "</div>"
+                + "<div class=\"shot-placeholder-body\">"
+                + "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\">"
+                + "<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/>"
+                + "<circle cx=\"8.5\" cy=\"10\" r=\"1.5\"/>"
+                + "<path d=\"M21 16l-5-5-4 4-2-2-7 6\"/>"
+                + "</svg>"
+                + "<strong class=\"shot-placeholder-title\">" + src + "</strong>"
+                + captionHtml
+                + "</div>"
+                + "</figure>";
     }
 
     private static void addSection(List<DocPage.Section> sections, String heading, String anchor, StringBuilder text) {

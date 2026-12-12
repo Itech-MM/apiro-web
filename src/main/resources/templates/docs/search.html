@@ -3,12 +3,11 @@
 <head th:replace="~{fragments/layout :: head('Search the docs - Apiro', 'Search the Apiro documentation')}"></head>
 <body>
 <header th:replace="~{fragments/layout :: header}"></header>
-
 <main id="content" class="docs-layout">
     <aside th:replace="~{fragments/docs :: sidebar(${pages}, ${active}, ${query})}"></aside>
     <article class="doc">
         <h1>Search the docs</h1>
-        <p th:if="${query.isEmpty()}">Type a word or two in the search box.</p>
+        <p th:if="${query.isEmpty()}">Type one or more keywords in the search box.</p>
         <p th:if="${!query.isEmpty() and hits.isEmpty()}" th:text="'No results for \'' + ${query} + '\'.'">No results.</p>
         <ol class="hits" th:if="${!hits.isEmpty()}">
             <li th:each="hit : ${hits}">
@@ -18,7 +17,6 @@
         </ol>
     </article>
 </main>
-
 <footer th:replace="~{fragments/layout :: footer}"></footer>
 </body>
 </html>

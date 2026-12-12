@@ -1,9 +1,7 @@
 package io.github.itech_mm.apiro.web.docs;
 
 import java.util.List;
-
 import org.junit.jupiter.api.Test;
-
 import static org.assertj.core.api.Assertions.assertThat;
 
 class DocsCatalogTests {
@@ -45,10 +43,20 @@ class DocsCatalogTests {
     }
 
     @Test
+    void rendersPlaceholdersForMissingScreenshotsWithImageNames() {
+        String desktop = catalog.find("desktop").orElseThrow().html();
+        assertThat(desktop).contains("shot-placeholder").contains("/images/desktop/desktop-mocks.png");
+        String cli = catalog.find("cli").orElseThrow().html();
+        assertThat(cli).contains("shot-placeholder").contains("/images/desktop/cli-mock.png");
+    }
+
+    @Test
     void searchFindsSectionsAndRanksHeadingMatchesFirst() {
         List<SearchHit> hits = catalog.search("environments");
         assertThat(hits).isNotEmpty();
         assertThat(hits.get(0).heading()).isEqualTo("Environments");
+        assertThat(catalog.search("mock profile")).isNotEmpty();
+        assertThat(catalog.search("before send")).isNotEmpty();
         assertThat(catalog.search("")).isEmpty();
         assertThat(catalog.search("zzzzqqqq")).isEmpty();
     }
