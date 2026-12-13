@@ -188,12 +188,7 @@ public class DocsCatalog {
                     } else if (node instanceof Image) {
                         decorate(attributes);
                     } else if (node instanceof Link) {
-                        String href = attributes.get("href");
-                        Matcher matcher = href == null ? null : LOCAL_LINK.matcher(href);
-                        if (matcher != null && matcher.matches()) {
-                            attributes.put("href", "/docs/" + slug(matcher.group(1))
-                                    + (matcher.group(2) == null ? "" : matcher.group(2)));
-                        }
+                        decorateLink(attributes);
                     }
                 })
                 .build();
@@ -201,6 +196,40 @@ public class DocsCatalog {
         String rendered = replaceMissingImagePlaceholders(renderer.render(document));
         return new DocPage(slug(name), title == null ? name : title, rendered,
                 List.copyOf(headings), List.copyOf(sections));
+    }
+
+    private static void decorateLink(Map<String, String> attributes) {
+        String href = attributes.get("href");
+        if (href == null || href.isBlank()) {
+            return;
+        }
+        Matcher matcher = LOCAL_LINK.matcher(href);
+        if (matcher.matches()) {
+            attributes.put("href", "/docs/" + slug(matcher.group(1))
+                    + (matcher.group(2) == null ? "" : matcher.group(2)));
+            return;
+        }
+        String lower = href.toLowerCase(Locale.ROOT);
+        if (lower.startsWith("http://") || lower.startsWith("https://")) {
+            if (isDownloadHref(lower)) {
+                attributes.put("download", "");
+            } else {
+                attributes.put("target", "_blank");
+                attributes.put("rel", "noopener noreferrer");
+            }
+        }
+    }
+
+    private static boolean isDownloadHref(String lowerHref) {
+        return lowerHref.contains("/releases/download/")
+                || lowerHref.endsWith(".deb")
+                || lowerHref.endsWith(".rpm")
+                || lowerHref.endsWith(".dmg")
+                || lowerHref.endsWith(".pkg")
+                || lowerHref.endsWith(".msi")
+                || lowerHref.endsWith(".exe")
+                || lowerHref.endsWith(".tar.gz")
+                || lowerHref.endsWith(".zip");
     }
 
     private static void decorate(Map<String, String> attributes) {

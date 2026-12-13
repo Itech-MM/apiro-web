@@ -38,6 +38,7 @@
             </a>
         </div>
         <nav class="header-nav" aria-label="Main">
+            <a class="section-link" th:href="@{/#download}">Download</a>
             <a class="section-link" th:href="@{/#features}">Features</a>
             <a class="section-link" th:href="@{/#workflows}">Workflows</a>
             <a class="section-link" th:href="@{/#mocks}">Mocks</a>
@@ -54,20 +55,22 @@
                     <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
                 </svg>
             </button>
-            <a class="header-ext" th:if="${site != null}" th:href="${site.sdkRepositoryUrl()}">SDK on GitHub</a>
+            <a class="header-ext" th:if="${site != null}" th:href="${site.releaseUrl()}" target="_blank" rel="noopener noreferrer">Release v[[${site.appVersion()}]]</a>
         </div>
     </div>
 </header>
 
 <footer class="site-footer" th:fragment="footer">
     <div class="wrap footer-bar">
-        <span>The Apiro SDK is licensed under Apache 2.0.</span>
+        <span>Apiro v[[${site != null ? site.appVersion() : '1.0.0'}]] &middot; Apiro SDK licensed under Apache 2.0.</span>
         <nav aria-label="Footer">
             <a th:href="@{/docs/desktop}">Desktop</a>
             <a th:href="@{/docs/cli}">CLI</a>
             <a th:href="@{/docs/sdk}">SDK</a>
-            <a th:if="${site != null}" th:href="${site.sdkRepositoryUrl()}">GitHub</a>
-            <a th:if="${site != null}" th:href="${site.sdkArtifactUrl()}">Maven Central</a>
+            <a th:if="${site != null}" th:href="${site.releaseUrl()}" target="_blank" rel="noopener noreferrer">Releases</a>
+            <a th:if="${site != null}" th:href="${site.issuesUrl()}" target="_blank" rel="noopener noreferrer">Issues</a>
+            <a th:if="${site != null}" th:href="${site.sdkRepositoryUrl()}" target="_blank" rel="noopener noreferrer">SDK GitHub</a>
+            <a th:if="${site != null}" th:href="${site.sdkArtifactUrl()}" target="_blank" rel="noopener noreferrer">Maven Central</a>
         </nav>
     </div>
 </footer>

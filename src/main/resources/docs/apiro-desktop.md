@@ -24,6 +24,7 @@ Explore, send and test your application's API, simulate responses with built-in 
 - [Scenarios](#scenarios)
 - [History](#history)
 - [Settings and plugins](#settings-and-plugins)
+- [Logs, diagnostics and updates](#logs-diagnostics-and-updates)
 - [Keyboard shortcuts](#keyboard-shortcuts)
 - [Where your data is kept](#where-your-data-is-kept)
 - [Troubleshooting](#troubleshooting)
@@ -31,19 +32,39 @@ Explore, send and test your application's API, simulate responses with built-in 
 
 ## Requirements
 
-- Windows, macOS or Linux
-- Java 17 or later, if your download does not include a bundled runtime
+- Windows (x64), macOS (Apple Silicon), or Linux (amd64)
+- Native v1.0.0 desktop installers include a bundled Java runtime (no separate Java installation is required)
 
 ## Install
 
-1. Download the Apiro Desktop package for your operating system.
-2. Run the installer or unpack the archive.
-3. Open **Apiro**.
+Download Apiro Desktop v1.0.0 for your operating system, or inspect all assets and checksums on the [v1.0.0 Release page](https://github.com/flexitech-mm/apiro/releases/tag/v1.0.0):
+
+| Platform | Download | Notes |
+|---|---|---|
+| Windows (x64) | [Apiro-1.0.0-windows-x64.msi](https://github.com/flexitech-mm/apiro/releases/download/v1.0.0/Apiro-1.0.0-windows-x64.msi) | Native installer with bundled Java runtime |
+| macOS (Apple Silicon) | [Apiro-1.0.0-macos-arm64.dmg](https://github.com/flexitech-mm/apiro/releases/download/v1.0.0/Apiro-1.0.0-macos-arm64.dmg) | Drag **Apiro** into **Applications** |
+| Linux (amd64) | [Apiro-1.0.0-linux-amd64.deb](https://github.com/flexitech-mm/apiro/releases/download/v1.0.0/Apiro-1.0.0-linux-amd64.deb) | Debian / Ubuntu package with bundled runtime |
+
+To verify your download against `SHA256SUMS.txt` from the release page:
+
+```bash
+# macOS / Linux
+shasum -a 256 -c SHA256SUMS.txt --ignore-missing
+```
+
+```powershell
+# Windows (PowerShell)
+Get-FileHash .\Apiro-1.0.0-windows-x64.msi -Algorithm SHA256
+```
 
 ## Quick start
 
+Want to explore right away without connecting an application? On the welcome screen click **Try sample project** (or choose **Help -> Load Sample Project**) to open **Apiro Demo Store**, and launch **Help -> Interactive Workspace Tour** for a guided 5-step walkthrough.
+
+To connect your own API:
+
 1. Make your application publish its API with the [Apiro SDK](apiro-sdk.md), then start your application (or export an OpenAPI, Swagger, or Postman file).
-2. In Apiro Desktop, choose **New Project**.
+2. In Apiro Desktop, choose **New Project** (or **File -> Import Project...**).
 3. Choose **Running application**, enter `http://localhost:8080/apiro/manifest`, and paste the access token if your application asks for one.
 4. Click **Load**, review the endpoints, generated mock cases, and suggested scenarios, and choose **Import**.
 5. Open a request in the tree and press **Ctrl+Enter** (**Cmd+Enter** on macOS) to send it.
@@ -61,7 +82,7 @@ Explore, send and test your application's API, simulate responses with built-in 
 | Response panel | Status, time, size, headers, sent request, cookies, timeline, response history, JSON path tree, **Pin / Diff**, and **Contract** status |
 | Status bar | Save state, cursor position (`line:col`), **MOCK** mode indicator, active environment switcher, TLS verification toggle, and cookie jar toggle |
 
-When nothing is open, the welcome page offers quick actions (**New Request**, **New Folder**, **Open Project**, **Import**) and recent projects.
+When nothing is open, the welcome screen offers quick actions (**New project**, **Open project**, **Try sample project**, **Take 60-second workspace tour**) and recent projects.
 
 ## Search and Command Palette
 
@@ -90,6 +111,11 @@ A project is one file ending in `.apiro.json`. It stores your requests, folders,
 | Save active tab | **Ctrl+S** saves the currently active tab without committing or dropping drafts on other open tabs |
 
 Project settings (name, base URL, **Before send** defaults, authorization, headers, variables, request defaults and manifest source) are in **Project Settings**.
+
+### Import and export projects
+
+- **Import (`File -> Import Project...`)**: Open or drag-and-drop `.apiro.json` projects, Postman Collection v2.1 files, OpenAPI 3.x / Swagger 2.0 JSON specs, or Apiro manifest files onto the window.
+- **Export (`File -> Export Project...`)**: Export an open project to **Apiro Project (`.apiro.json`)** (with optional toggles for scenarios, mocks/mock profile, environments, and plaintext secrets off by default), **Postman Collection v2.1 (`.postman_collection.json`)**, or **OpenAPI 3.0 (`.openapi.json`)**.
 
 ## Create a project from your application or spec
 
@@ -442,9 +468,15 @@ To author or drop in custom themes and icon packs manually, place plugin folders
 
 ![Settings dialog showing the Plugins tab with installed themes and icon packs](/images/desktop/desktop-plugins.png)
 
+## Logs, diagnostics and updates
+
+- **Logs**: Application logs are written to `~/.apiro/logs/`. Open **Help -> View Logs...** to inspect logs inside Apiro or **Help -> Open Logs Folder** to browse the files directly.
+- **Diagnostics bundle**: Choose **Help -> Export Diagnostics...** to save a `.zip` support bundle with authorization tokens, passwords, and API keys redacted automatically.
+- **Updates and issues**: Apiro checks for new releases automatically, or you can check manually via **Help -> Check for Updates...**. To report a bug, open **Help -> Report an Issue...** or visit [GitHub Issues](https://github.com/flexitech-mm/apiro/issues/new).
+
 ## Keyboard shortcuts
 
-On macOS use **Cmd** in place of **Ctrl** (**Option** for **Alt**).
+Press **Ctrl+/** (**Cmd+/** on macOS) or choose **Help -> Keyboard Shortcuts...** at any time to search shortcuts in-app. On macOS use **Cmd** in place of **Ctrl** (**Option** for **Alt**).
 
 | Action | Shortcut |
 |---|---|
@@ -458,6 +490,8 @@ On macOS use **Cmd** in place of **Ctrl** (**Option** for **Alt**).
 | Toggle Requests sidebar | Ctrl+\ |
 | Toggle Split Layout (Side-by-side / Top-Bottom) | Ctrl+Alt+L |
 | Send the selected request or run scenario | Ctrl+Enter |
+| Keyboard Shortcuts reference | Ctrl+/ |
+| Close active dialog or overlay | Esc |
 | Exit | Ctrl+Q |
 | Rename an item in the tree | F2 |
 | Remove an item in the tree | Delete |

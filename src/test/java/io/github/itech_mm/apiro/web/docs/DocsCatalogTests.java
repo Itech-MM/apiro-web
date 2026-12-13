@@ -60,4 +60,16 @@ class DocsCatalogTests {
         assertThat(catalog.search("")).isEmpty();
         assertThat(catalog.search("zzzzqqqq")).isEmpty();
     }
+
+    @Test
+    void opensExternalLinksInNewTabExceptDownloads() {
+        String desktop = catalog.find("desktop").orElseThrow().html();
+        assertThat(desktop).contains("href=\"https://github.com/flexitech-mm/apiro/releases/tag/v1.0.0\" target=\"_blank\" rel=\"noopener noreferrer\"");
+        assertThat(desktop).contains("href=\"https://github.com/flexitech-mm/apiro/releases/download/v1.0.0/Apiro-1.0.0-linux-amd64.deb\" download=\"\"");
+        assertThat(desktop).doesNotContain("Apiro-1.0.0-linux-amd64.deb\" target=\"_blank\"");
+
+        String cli = catalog.find("cli").orElseThrow().html();
+        assertThat(cli).contains("href=\"https://github.com/flexitech-mm/apiro/releases/download/v1.0.0/apiro-cli-1.0.0-linux-amd64.tar.gz\" download=\"\"");
+        assertThat(cli).doesNotContain("apiro-cli-1.0.0-linux-amd64.tar.gz\" target=\"_blank\"");
+    }
 }

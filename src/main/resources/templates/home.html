@@ -7,11 +7,12 @@
     <section class="hero">
         <div class="wrap">
             <div class="hero-copy" data-enter>
-                <p class="eyebrow" style="--i: 0">Open-source API workbench &middot; Spring Boot 2.7&ndash;4.1 &middot; Java 17+</p>
+                <p class="eyebrow" style="--i: 0">Open-source API workbench &middot; v[[${site != null ? site.appVersion() : '1.0.0'}]] &middot; Windows, macOS &amp; Linux</p>
                 <h1 style="--i: 1"><span>Test APIs. Automate Workflows.</span> <span class="grad">Stay in Control.</span></h1>
-                <p class="lead" style="--i: 2">Apiro imports Spring manifests, OpenAPI/Swagger specs, Postman collections and cURL commands into plain <code>.apiro.json</code> files, detects contract drift, serves local HTTP mocks, and runs stateful scenarios locally or in CI.</p>
+                <p class="lead" style="--i: 2">Apiro imports and exports <code>.apiro.json</code>, Postman v2.1, and OpenAPI 3.0 specs, detects contract drift, serves local HTTP mocks, and runs stateful scenarios locally or in CI.</p>
                 <p class="actions" style="--i: 3">
-                    <a class="button" href="#setup">Set up your application</a>
+                    <a class="button" href="#download">Download v[[${site != null ? site.appVersion() : '1.0.0'}]]</a>
+                    <a class="button secondary" href="#setup">Set up SDK</a>
                     <a class="button secondary" th:href="@{/docs}">Read the docs</a>
                 </p>
             </div>
@@ -92,7 +93,88 @@
         </div>
     </section>
 
-    <section class="band" id="features">
+    <section class="band" id="download" th:if="${site != null and site.downloads() != null}">
+        <div class="wrap">
+            <div class="section-head">
+                <p class="section-kicker">Release v[[${site.appVersion()}]]</p>
+                <h2>Download Apiro Desktop &amp; CLI</h2>
+                <p class="section-sub">Desktop installers include a bundled Java runtime. Apiro CLI is a portable archive requiring Java 17 or later.</p>
+            </div>
+            <div class="download-grid">
+                <article class="download-card">
+                    <div class="download-head">
+                        <div>
+                            <h3>Apiro Desktop</h3>
+                            <p>Native installer &middot; Bundled Java runtime</p>
+                        </div>
+                        <span class="download-badge">v[[${site.appVersion()}]]</span>
+                    </div>
+                    <div class="download-list">
+                        <a class="download-row" th:href="${site.downloads().desktopWindowsUrl()}" download>
+                            <span class="download-os">
+                                <strong>Windows (x64)</strong>
+                                <code>Apiro-[[${site.appVersion()}]]-windows-x64.msi</code>
+                            </span>
+                            <span class="download-cta">Download .msi</span>
+                        </a>
+                        <a class="download-row" th:href="${site.downloads().desktopMacosUrl()}" download>
+                            <span class="download-os">
+                                <strong>macOS (Apple Silicon)</strong>
+                                <code>Apiro-[[${site.appVersion()}]]-macos-arm64.dmg</code>
+                            </span>
+                            <span class="download-cta">Download .dmg</span>
+                        </a>
+                        <a class="download-row" th:href="${site.downloads().desktopLinuxUrl()}" download>
+                            <span class="download-os">
+                                <strong>Linux (amd64)</strong>
+                                <code>Apiro-[[${site.appVersion()}]]-linux-amd64.deb</code>
+                            </span>
+                            <span class="download-cta">Download .deb</span>
+                        </a>
+                    </div>
+                </article>
+                <article class="download-card">
+                    <div class="download-head">
+                        <div>
+                            <h3>Apiro CLI</h3>
+                            <p>Portable archive &middot; Requires Java 17+</p>
+                        </div>
+                        <span class="download-badge">v[[${site.appVersion()}]]</span>
+                    </div>
+                    <div class="download-list">
+                        <a class="download-row" th:href="${site.downloads().cliWindowsUrl()}" download>
+                            <span class="download-os">
+                                <strong>Windows (x64)</strong>
+                                <code>apiro-cli-[[${site.appVersion()}]]-windows-x64.zip</code>
+                            </span>
+                            <span class="download-cta">Download .zip</span>
+                        </a>
+                        <a class="download-row" th:href="${site.downloads().cliMacosUrl()}" download>
+                            <span class="download-os">
+                                <strong>macOS (Apple Silicon)</strong>
+                                <code>apiro-cli-[[${site.appVersion()}]]-macos-arm64.tar.gz</code>
+                            </span>
+                            <span class="download-cta">Download .tar.gz</span>
+                        </a>
+                        <a class="download-row" th:href="${site.downloads().cliLinuxUrl()}" download>
+                            <span class="download-os">
+                                <strong>Linux (amd64)</strong>
+                                <code>apiro-cli-[[${site.appVersion()}]]-linux-amd64.tar.gz</code>
+                            </span>
+                            <span class="download-cta">Download .tar.gz</span>
+                        </a>
+                    </div>
+                </article>
+            </div>
+            <div class="download-meta">
+                <a th:href="${site.releaseUrl()}" target="_blank" rel="noopener noreferrer">v[[${site.appVersion()}]] Release notes &amp; SHA256SUMS.txt</a>
+                <a th:href="${site.issuesUrl()}" target="_blank" rel="noopener noreferrer">Report an issue</a>
+                <a th:href="@{/docs/desktop#install}">Install &amp; verify guide</a>
+            </div>
+        </div>
+    </section>
+
+    <section id="features">
         <div class="wrap split">
             <div>
                 <p class="section-kicker">Manifest &amp; spec sync</p>
@@ -124,7 +206,7 @@
         </div>
     </section>
 
-    <section id="workflows">
+    <section class="band" id="workflows">
         <div class="wrap split reverse">
             <div>
                 <p class="section-kicker">Orchestration</p>
@@ -156,7 +238,7 @@
         </div>
     </section>
 
-    <section class="band" id="mocks">
+    <section id="mocks">
         <div class="wrap split">
             <div>
                 <p class="section-kicker">Mock engine &amp; HTTP server</p>
@@ -188,7 +270,7 @@
         </div>
     </section>
 
-    <section id="cli">
+    <section class="band" id="cli">
         <div class="wrap split reverse">
             <div>
                 <p class="section-kicker">Command line</p>
@@ -220,7 +302,7 @@
         </div>
     </section>
 
-    <section class="band">
+    <section>
         <div class="wrap">
             <div class="section-head">
                 <p class="section-kicker">Design principles</p>
@@ -229,8 +311,8 @@
             <ul class="bento">
                 <li class="bento-lead">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg>
-                    <h3>Version-controlled <code>.apiro.json</code> files</h3>
-                    <p>Every project lives in a single human-readable file on disk. Commit it beside your backend code without cloud lock-in, while secrets and local history stay isolated in a git-ignored <code>.apiro</code> directory.</p>
+                    <h3>Portable <code>.apiro.json</code>, Postman &amp; OpenAPI transfer</h3>
+                    <p>Every project lives in a single human-readable file on disk beside your code, while secrets and local history stay isolated in a git-ignored <code>.apiro</code> folder. Import or export cleanly across native <code>.apiro.json</code>, Postman v2.1, and OpenAPI 3.0 with optional secret filtering.</p>
                 </li>
                 <li>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.9-3M4 5v4h4"/><path d="M4 13a8 8 0 0 0 14.9 3M20 19v-4h-4"/></svg>
@@ -239,8 +321,8 @@
                 </li>
                 <li>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
-                    <h3>Command Palette &amp; Quick Settings</h3>
-                    <p>Jump anywhere with <code>Ctrl+K</code> or <code>Ctrl+Shift+P</code>, toggle side-by-side split layouts, and manage Before send hooks or captures in one drawer.</p>
+                    <h3>Sample Project, Interactive Tour &amp; Diagnostics</h3>
+                    <p>Try the built-in <strong>Apiro Demo Store</strong>, take the 5-step workspace tour, jump with <code>Ctrl+K</code> / <code>Ctrl+/</code>, and export redacted diagnostics bundles from <strong>Help</strong>.</p>
                 </li>
                 <li>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 17.5h7M17.5 14v7"/></svg>
@@ -251,7 +333,7 @@
         </div>
     </section>
 
-    <section id="setup">
+    <section class="band" id="setup">
         <div class="wrap stack">
             <div>
                 <p class="section-kicker">Quick start</p>
@@ -284,14 +366,16 @@
         </div>
     </section>
 
-    <section class="band">
+    <section>
         <div class="wrap">
             <div class="closing-card">
                 <h2>Test with confidence. Automate with control.</h2>
-                <p>Explore the full documentation for Apiro Desktop, Apiro CLI and the Apiro SDK.</p>
+                <p>Download Apiro v[[${site != null ? site.appVersion() : '1.0.0'}]] or explore the full documentation for Apiro Desktop, Apiro CLI and the Apiro SDK.</p>
                 <p class="actions">
-                    <a class="button" th:href="@{/docs}">Read the docs</a>
-                    <a class="button secondary" th:if="${site != null}" th:href="${site.sdkRepositoryUrl()}">View the SDK on GitHub</a>
+                    <a class="button" href="#download">Download v[[${site != null ? site.appVersion() : '1.0.0'}]]</a>
+                    <a class="button secondary" th:href="@{/docs}">Read the docs</a>
+                    <a class="button secondary" th:if="${site != null}" th:href="${site.releaseUrl()}" target="_blank" rel="noopener noreferrer">v[[${site.appVersion()}]] on GitHub</a>
+                    <a class="button secondary" th:if="${site != null}" th:href="${site.sdkRepositoryUrl()}" target="_blank" rel="noopener noreferrer">View the SDK on GitHub</a>
                 </p>
             </div>
         </div>

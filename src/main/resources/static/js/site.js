@@ -61,4 +61,26 @@
         });
         wrap.appendChild(button);
     });
+
+    var links = document.querySelectorAll('a[href]');
+    links.forEach(function (link) {
+        var href = link.getAttribute('href') || '';
+        if (!href || href.charAt(0) === '#') {
+            return;
+        }
+        var isDownload = link.hasAttribute('download')
+            || /\/releases\/download\//i.test(href)
+            || /\.(deb|rpm|dmg|pkg|msi|exe|tar\.gz|zip)(\?.*)?$/i.test(href);
+        if (isDownload) {
+            link.removeAttribute('target');
+            return;
+        }
+        try {
+            var parsed = new URL(link.href, window.location.href);
+            if (parsed.origin !== window.location.origin) {
+                link.setAttribute('target', '_blank');
+                link.setAttribute('rel', 'noopener noreferrer');
+            }
+        } catch (e) {}
+    });
 })();
