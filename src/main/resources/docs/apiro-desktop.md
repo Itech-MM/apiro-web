@@ -1,6 +1,6 @@
 # Apiro Desktop
 
-Explore, send and test your application's API, simulate responses with built-in mocks, and chain requests into stateful scenarios.
+Explore, send and test your application's API, simulate responses with built-in mocks or a local HTTP mock server, and chain requests into stateful scenarios.
 
 ## Contents
 
@@ -8,15 +8,18 @@ Explore, send and test your application's API, simulate responses with built-in 
 - [Install](#install)
 - [Quick start](#quick-start)
 - [The window](#the-window)
+- [Search and Command Palette](#search-and-command-palette)
 - [Projects](#projects)
-- [Create a project from your application](#create-a-project-from-your-application)
+- [Create a project from your application or spec](#create-a-project-from-your-application-or-spec)
 - [Update a project when your API changes](#update-a-project-when-your-api-changes)
-- [Requests](#requests)
+- [Project Doctor](#project-doctor)
+- [Requests and cURL](#requests-and-curl)
 - [Before send and After response](#before-send-and-after-response)
 - [Variables](#variables)
 - [Environments](#environments)
 - [Authorization](#authorization)
 - [Folders and inheritance](#folders-and-inheritance)
+- [Response inspector, diff and contract drift](#response-inspector-diff-and-contract-drift)
 - [Mocks](#mocks)
 - [Scenarios](#scenarios)
 - [History](#history)
@@ -39,10 +42,10 @@ Explore, send and test your application's API, simulate responses with built-in 
 
 ## Quick start
 
-1. Make your application publish its API with the [Apiro SDK](apiro-sdk.md), then start your application.
+1. Make your application publish its API with the [Apiro SDK](apiro-sdk.md), then start your application (or export an OpenAPI, Swagger, or Postman file).
 2. In Apiro Desktop, choose **New Project**.
 3. Choose **Running application**, enter `http://localhost:8080/apiro/manifest`, and paste the access token if your application asks for one.
-4. Click **Load**, review the endpoints (and any generated mock cases), and choose **Import**.
+4. Click **Load**, review the endpoints, generated mock cases, and suggested scenarios, and choose **Import**.
 5. Open a request in the tree and press **Ctrl+Enter** (**Cmd+Enter** on macOS) to send it.
 
 ## The window
@@ -52,12 +55,28 @@ Explore, send and test your application's API, simulate responses with built-in 
 | Area | What it does |
 |---|---|
 | Left rail | Switch between **Requests**, **History**, **Environments** and **Mocks** |
-| Request tree | Your folders, requests and scenarios. Drag to reorder or move |
-| Request editor (center) | Open tabs for requests and scenarios. Edit independently without losing drafts on other tabs |
-| Response panel | Status, time, size, headers, captures and formatted body of the last response |
-| Status bar | Save state, active environment, **MOCK** mode indicator, TLS and cookie status |
+| Request tree | Your folders, requests and scenarios. Filter by text, item type or HTTP method, sort, collapse/expand, locate the active item, or drag to reorder and move. Folders automatically display domain corner badges (auth, users, orders, settings, health, files) |
+| Request editor (center) | Open tabs for requests and scenarios. Switch between **Top / Bottom** and **Side-by-side** split layouts (**Ctrl+Alt+L**), or collapse the sidebar (**Ctrl+\\**) |
+| Quick Settings (right drawer) | Collapsible panel (**Ctrl+J**) for quick edits to **Variables**, **Before send**, and **After response** without leaving the request |
+| Response panel | Status, time, size, headers, sent request, cookies, timeline, response history, JSON path tree, **Pin / Diff**, and **Contract** status |
+| Status bar | Save state, cursor position (`line:col`), **MOCK** mode indicator, active environment switcher, TLS verification toggle, and cookie jar toggle |
 
 When nothing is open, the welcome page offers quick actions (**New Request**, **New Folder**, **Open Project**, **Import**) and recent projects.
+
+## Search and Command Palette
+
+Press **Ctrl+K** (**Cmd+K** on macOS) to search across open projects for requests, scenarios, folders, environments, variables and commands. Prefix your query to focus on a specific category:
+
+| Prefix | Searches |
+|---|---|
+| `>` | Commands (same as opening the Command Palette directly with **Ctrl+Shift+P**) |
+| `@` | Environments |
+| `$` | Variables |
+| `#` | Requests |
+
+Press **Ctrl+Shift+P** (**Cmd+Shift+P** on macOS) to open the **Command Palette** directly to switch environments, toggle layouts, run **Project Doctor**, toggle TLS/cookies, switch themes, or import a cURL command.
+
+![Search and Command Palette dialog listing requests, folders, environments, variables and commands across open projects](/images/desktop/desktop-search.png)
 
 ## Projects
 
@@ -70,23 +89,24 @@ A project is one file ending in `.apiro.json`. It stores your requests, folders,
 | Switch between open projects | Use the project switcher or search with **Ctrl+K** |
 | Save active tab | **Ctrl+S** saves the currently active tab without committing or dropping drafts on other open tabs |
 
-![Search dialog listing requests, folders, environments and variables across the open projects](/images/desktop/desktop-search.png)
-
 Project settings (name, base URL, **Before send** defaults, authorization, headers, variables, request defaults and manifest source) are in **Project Settings**.
 
-## Create a project from your application
+## Create a project from your application or spec
 
-Apiro creates a project directly from your application's manifest, a JSON description of its endpoints, schemas, security and declared responses.
+Apiro creates a project directly from your application's manifest or from an existing API specification file.
 
-![New project dialog with the choice between a running application and a manifest file](/images/desktop/desktop-new-project.png)
+![New project dialog with the choice between a running application and a manifest, OpenAPI, or Postman file](/images/desktop/desktop-new-project.png)
 
 1. Choose **New Project**, then enter a name and folder for the `.apiro.json` file.
-2. Choose where to read the manifest from:
+2. Choose where to read the API from:
    - **Running application**: enter the manifest URL, for example `http://localhost:8080/apiro/manifest`. Add the access token if the app asks for one.
-   - **Manifest file**: browse to a file such as `manifest.json`, and enter the base URL, for example `http://localhost:8080`.
-3. Click **Load**. Apiro fetches and validates the manifest.
+   - **Manifest file**: browse to an **Apiro manifest** (`apiro-manifest.json`), **OpenAPI 3.x / Swagger 2.0 JSON**, or **Postman Collection v2.x JSON** file, and enter the base URL if not provided by the file.
+3. Click **Load**. Apiro fetches and validates the source.
 4. **Review**: choose folders and requests with **Select all** or **Select none**. When endpoints declare responses or global errors, Review also displays how many mock cases will be generated per endpoint.
-5. Click **Import**.
+5. **Scenarios**: review deterministic multi-step scenarios suggested from your endpoints (such as authentication followed by resource flows), filter by **All folders** or **Selected folders**, or pick **Select HIGH** to import high-confidence flows.
+6. Click **Import**.
+
+![Manifest import Scenarios page listing suggested multi-step flows with confidence levels and folder scope](/images/desktop/desktop-import-scenarios.png)
 
 The access token is used only for fetching the manifest and is not saved in the project.
 
@@ -101,7 +121,20 @@ Open **Project Settings**, open the manifest source page, and import again. Apir
 
 You can scope comparisons to **Everything imported so far** or **Only these folders**.
 
-## Requests
+## Project Doctor
+
+Open **File -> Project Doctor...** (or run **Project Doctor...** from the Command Palette) to scan the active project and environment for configuration problems before sending requests:
+
+- Missing `${baseUrl}` value
+- Empty or unset auth and secret variables (`token`, `apiKey`, `password`, etc.)
+- Unresolved `${...}` variable references across requests, folders and project defaults
+- Shadowed mock rules
+
+When opening a project with missing `baseUrl` or unset auth secrets, Apiro prompts **Project Doctor** automatically so you can fill in values inline and click **Apply Fixes** (or jump to **Mocks** to fix shadowed rules). Each issue also shows the matching `apiro` CLI fix command.
+
+![Project Doctor dialog showing detected configuration issues with inline fix inputs and CLI equivalents](/images/desktop/desktop-doctor.png)
+
+## Requests and cURL
 
 A request has a method, a URL and these sections:
 
@@ -113,11 +146,18 @@ A request has a method, a URL and these sections:
 | Body | None, JSON, XML, Text, HTML, Form, Multipart (fields and files) or Binary |
 | Settings | Connect/socket timeouts, redirects, proxy and TLS verification for this request |
 
-Send with **Ctrl+Enter** (**Cmd+Enter** on macOS). The response panel formats JSON automatically and shows headers, timing breakdown and payload size.
+Send with **Ctrl+Enter** (**Cmd+Enter** on macOS). Whenever the URL contains variables, a live **URL preview bar** below the URL field shows the resolved address (`→`) with a **Copy preview** button—or flags missing variables (`!`) with a shortcut to **Variables** in Quick Settings.
 
-![Request editor with the query, headers, authorization and body sections above the response](/images/desktop/desktop-request-editor.png)
+![Request editor with the query, headers, authorization, body, live URL preview bar and response panel](/images/desktop/desktop-request-editor.png)
 
 To add your own items: **New Request** (**Ctrl+N**) or **New Folder**. Press **F2** to rename and **Delete** to remove an item in the tree.
+
+### Import and export cURL
+
+- **Import from cURL**: Choose **File -> Import from cURL...** (or from the request tree's **More** menu or Command Palette) and paste a `curl` command (supports bash `\` and Windows cmd `^` multiline continuations). Method, URL, query parameters, headers, authorization and body are parsed into a new request.
+- **Copy cURL**: Click **Copy cURL** in the request toolbar or right-click a request in the tree to copy the resolved `curl` command with secret values masked.
+
+![Import from cURL dialog with multiline curl command input and optional request name](/images/desktop/desktop-import-curl.png)
 
 ### Imported requests
 
@@ -125,9 +165,9 @@ Requests imported from your application come with their path/query/header parame
 
 ## Before send and After response
 
-Next to the URL bar, **Before send** and **After response** give every request automated setup and value extraction without writing external scripts. **Before send** can also be configured on a folder or project and inherited down the tree.
+Next to the URL bar, **Before send** and **After response** open the Quick Settings drawer to give every request automated setup and value extraction without writing external scripts. **Before send** can also be configured on a folder or project and inherited down the tree.
 
-![Request toolbar showing Before send and After response panels for computed values, prerequisites, and captures](/images/desktop/desktop-before-after.png)
+![Quick Settings drawer showing Before send and After response panels for computed values, prerequisites, and captures](/images/desktop/desktop-before-after.png)
 
 ### Computed values
 
@@ -186,7 +226,7 @@ These built-in dynamic variables generate a fresh value on every send:
 
 ## Environments
 
-An environment is a named set of variables, such as `dev`, `staging` or `mock`. Switch the active environment from the top bar or from the **Environments** page in the left rail.
+An environment is a named set of variables, such as `dev`, `staging` or `mock`. Switch the active environment from the top bar, status bar, Command Palette, or from the **Environments** page in the left rail.
 
 ![Environments page with the values of the active environment](/images/desktop/desktop-environments.png)
 
@@ -208,23 +248,36 @@ If your application declares its authentication scheme in the SDK, imported rest
 
 Folders share authorization, headers, variables, **Before send** rules (computed values and prerequisites) and request settings with every request inside them. Subfolders and individual requests can override any inherited entry.
 
+## Response inspector, diff and contract drift
+
+The response panel includes dedicated tools for inspecting payloads, comparing runs and detecting backend schema drift:
+
+| Feature | What it does |
+|---|---|
+| Tabs | Switch between **Body**, **Headers**, **Sent**, **Cookies**, **Timeline** and **History** (per-request past runs) |
+| JSON Path Tree | Click the tree toggle in the vertical response toolbar to search JSON keys, values or `$.path` expressions, **Copy value**, **Copy path**, or click **Save var** to store a value directly into your environment or project variables |
+| Pin & Diff | Click **Pin** on any response (or on an entry in the **History** tab) to set it as a baseline, then click **Diff** to compare headers and formatted bodies side by side |
+| Contract Drift | For imported requests whose manifest declares response schemas, Apiro validates the status code and JSON fields automatically and shows **Contract OK** or **Contract Drift (N)** in the response header |
+| Save as mock | Turn any live response directly into a mock rule or add it as a new case for that endpoint |
+
+![Response panel showing the searchable JSON Path tree, Save var action bar, and Pin/Diff controls](/images/desktop/desktop-response-inspector.png)
+
 ## Mocks
 
-Open **Mocks** from the left rail to inspect, edit and test local mock rules for your project without starting an external server.
+Open **Mocks** from the left rail to inspect, edit and test local mock rules for your project, or expose them over HTTP with the built-in mock server.
 
-![Mocks page with grouped endpoints, case tabs, Mock profile and Test match](/images/desktop/desktop-mocks.png)
+![Mocks page with grouped endpoints, case tabs, HTTP Server bar, Mock profile and Test match](/images/desktop/desktop-mocks.png)
 
-### Mock mode
+### Mock mode and Local HTTP Mock Server
 
-Toggle or create a **Mock environment** directly from the banner at the top of the **Mocks** page (or mark an environment as a mock environment in **Environments**). Whenever a mock environment is active:
+Use mocks in two ways:
 
-- Sending a request (or running a scenario) routes traffic through Apiro's built-in **Mock Engine** instead of the network.
-- A **MOCK** badge appears in the status bar and in response metadata.
-- Switching back to a normal environment returns requests to live HTTP traffic with zero edits.
+- **In-app Mock Mode**: Toggle or create a **Mock environment** from the banner at the top of the **Mocks** page (or in **Environments**). While active, sending a request or running a scenario routes traffic through Apiro's built-in **Mock Engine** instead of the network, with a **MOCK** badge in the status bar and response header.
+- **Local HTTP Mock Server**: Use the **HTTP Server** bar at the top of the **Mocks** page to set a **Port** (default `9000`), optionally enable **CORS** (`Access-Control-Allow-*` headers and preflight responses), and click **Start Server**. External browsers, mobile apps, or other services can call the clickable server URL (`http://127.0.0.1:9000`). Toggle the **Server Logs** drawer to inspect live hits, filter by **All**, **Matched**, or **Miss**, and search requests.
 
-### Grouped endpoints and multi-case matching
+### Grouped endpoints, filtering and multi-case matching
 
-Mock rules are grouped by endpoint (`METHOD + normalized path`) with a pinned case-tab bar across the top of the editor so all response variations for an endpoint stay together.
+Mock rules are grouped by endpoint (`METHOD + normalized path`) with a pinned case-tab bar across the top of the editor so all response variations for an endpoint stay together. Filter the rule list by search text or status chips (**All**, **Enabled**, **Disabled**, **Issues**).
 
 When an incoming request hits the Mock Engine, enabled rules are evaluated by:
 
@@ -291,9 +344,10 @@ A scenario runs a sequence of requests in order, passing extracted values from o
 
 ### Build a scenario
 
-1. Create a scenario, then choose **Add step** or drag requests from the tree into it.
-2. Switch between **List** and **Diagram** views. In Diagram view, drag steps to arrange the flow and draw conditional branches.
-3. Select any step to configure it.
+1. Create a scenario manually, select runs in **History -> Create Scenario**, or import suggested scenarios from a manifest.
+2. Choose **Add step** or drag requests from the tree into the scenario.
+3. Switch between **List** and **Diagram** views (with **Undo** / **Redo**, zoom, auto-arrange, and grid/snap toggles). In Diagram view, drag steps to arrange the flow and draw conditional branches.
+4. Select any step to configure it in the floating step inspector.
 
 ![Scenario in list view with the settings of the selected step, its extracted values and assertions](/images/desktop/desktop-scenario-steps.png)
 
@@ -337,7 +391,7 @@ Configure conditional branches between steps in Diagram or List view. Branches e
 
 ### Run a scenario over a CSV file
 
-Open **Dataset** to execute the scenario once per row of a `.csv` or `.tsv` file.
+Open **Data** to execute the scenario once per row of a `.csv` or `.tsv` file.
 
 | Option | What it does |
 |---|---|
@@ -352,30 +406,37 @@ Reference columns as `${columnName}`, plus `${_row}`, `${_index}` and `${_total}
 
 ### Run results
 
-Each step displays its HTTP status, duration, response payload, extracted variables and assertion summary. Dataset runs track pass numbers such as **Pass 2/10**. Click **Stop** to cancel at any time. Completed runs are saved to scenario history.
+Each step displays its HTTP status, duration, response payload, extracted variables and assertion summary. Dataset runs track pass numbers such as **Pass 2/10** with iteration selector controls. Click **Stop** to cancel at any time. Completed runs are saved to scenario history.
 
 ![Scenario run results showing the status of each step and the pass number](/images/desktop/desktop-scenario-run.png)
 
 ## History
 
-Every request sent and scenario executed is recorded in the project's history along with its response (including mocked responses). Open **History** from the left rail to filter, inspect, replay or save a response as a mock rule.
+Every request sent and scenario executed is recorded in the project's history along with its response (including mocked responses). Open **History** from the left rail to:
 
-![History page listing the requests and scenario runs that were sent](/images/desktop/desktop-history.png)
+- Filter runs by search query, kind (**All**, **Requests**, **Scenarios**, **Mocked**), status (**All**, **2xx**, **3xx**, **4xx**, **5xx / Err**) and HTTP method.
+- Open the **Inspector** side panel to view sent headers, response headers and formatted/tree response bodies.
+- Select two runs and click **Compare (2)** to view a side-by-side response diff.
+- Select two or more request runs and click **Create Scenario** to build a scenario with automatically detected data-flow extractors (such as tokens or IDs passed between calls) and status assertions.
+- Replay a run, copy it as a cURL command, or save a response as a mock rule.
+
+![History page listing the requests and scenario runs with filter chips, inspector, Compare and Create Scenario controls](/images/desktop/desktop-history.png)
 
 ## Settings and plugins
 
-Open **Settings** from the top bar to configure application preferences across four sections:
+Open **Settings** from the top bar to configure application preferences across five sections:
 
 | Page | What you can change |
 |---|---|
-| General | **Theme** (including installed plugin themes), **Icon pack**, default project location, max recent projects |
+| General | **Theme** (including installed plugin themes), **Icon pack** (or **Theme default**), default project location, max recent projects |
 | Requests | Default connect/socket timeouts, TLS certificate verification, cookies |
 | History | Maximum retained history entries per project |
-| Plugins | Browse installed plugins, filter by name/ID, enable/disable, uninstall, reload, or install a `.zip` archive from file or URL |
+| Diagram | Scenario diagram grid measurement unit (`px`, `cm`, `mm`, `in`, `pt`), grid spacing, DPI and major grid interval |
+| Plugins | Browse **Installed** plugins, search by name/ID, enable/disable, uninstall, open folder, reload, or switch to **Upload** to install a `.zip` archive from a URL or local file |
 
 Request defaults apply whenever a project, folder or request does not override them.
 
-![Settings dialog with the general, request defaults, history and plugins pages](/images/desktop/desktop-settings.png)
+![Settings dialog with the general, request defaults, history, diagram and plugins pages](/images/desktop/desktop-settings.png)
 
 To author or drop in custom themes and icon packs manually, place plugin folders inside `~/.apiro/plugins/<plugin-id>` and click **Reload** under **Settings -> Plugins**.
 
@@ -383,7 +444,7 @@ To author or drop in custom themes and icon packs manually, place plugin folders
 
 ## Keyboard shortcuts
 
-On macOS use **Cmd** in place of **Ctrl**.
+On macOS use **Cmd** in place of **Ctrl** (**Option** for **Alt**).
 
 | Action | Shortcut |
 |---|---|
@@ -392,7 +453,12 @@ On macOS use **Cmd** in place of **Ctrl**.
 | New request | Ctrl+N |
 | Save active tab | Ctrl+S |
 | Search open projects | Ctrl+K |
-| Send the selected request | Ctrl+Enter |
+| Open Command Palette | Ctrl+Shift+P |
+| Toggle Quick Settings drawer | Ctrl+J |
+| Toggle Requests sidebar | Ctrl+\ |
+| Toggle Split Layout (Side-by-side / Top-Bottom) | Ctrl+Alt+L |
+| Send the selected request or run scenario | Ctrl+Enter |
+| Exit | Ctrl+Q |
 | Rename an item in the tree | F2 |
 | Remove an item in the tree | Delete |
 
@@ -402,7 +468,7 @@ On macOS use **Cmd** in place of **Ctrl**.
 |---|---|
 | Requests, folders, environments, mocks, scenarios | Your `.apiro.json` project file |
 | Secret values and captured environment values | In the `.apiro` folder next to the project file |
-| Request history and scenario runs | Also in the `.apiro` folder next to the project file |
+| Request history, payloads and scenario runs | Also in the `.apiro` folder next to the project file |
 | App preferences and plugins | Saved in your user directory (`~/.apiro`) |
 
 Deleting a project from disk removes its data; if moving a project manually, copy its `.apiro` folder alongside the `.apiro.json` file to keep secrets and history.
@@ -415,12 +481,13 @@ Project files also work with the [Apiro CLI](apiro-cli.md). Close a project in o
 |---|---|
 | The manifest cannot be loaded | Check that your application is running and the URL ends in `/apiro/manifest` |
 | `401` when loading the manifest | Paste the access token from your application's startup log or `apiro.token` |
-| Requests return 401 or 403 | Check authorization on the project or folder and verify secret values in the active environment |
+| Requests return 401 or 403 | Check authorization on the project or folder and verify secret values in the active environment, or run **File -> Project Doctor...** |
 | Requests hit mocks unexpectedly (or live server instead of mocks) | Check the **MOCK** badge in the status bar and switch environments |
+| Response shows **Contract Drift** | Click or hover the **Contract Drift** badge to inspect status or field mismatches against the imported manifest schema |
 | A mock rule is marked `SHADOWED` | Select the rule and click **Fix priority** or adjust its conditions/priority so a broader rule does not match first |
-| A variable is marked unknown | Define it on the project, active environment, folder or **Before send** computed values |
+| A variable is marked unknown | Define it on the project, active environment, folder or **Before send** computed values, or click **Variables** in the URL preview bar |
 | A path value such as `${id}` is empty | Set it on the folder that holds the request |
-| HTTPS errors on a test server | Turn off **Verify TLS certificates** in settings for local development only |
+| HTTPS errors on a test server | Turn off **Verify TLS certificates** in settings or click **TLS verify** in the status bar for local development only |
 | A request or mock rule stays after removal from code | Removed items are kept intentionally (`ENDPOINT REMOVED` for mocks). Delete them when no longer needed |
 
 ## Current limits

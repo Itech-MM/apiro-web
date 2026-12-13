@@ -1,6 +1,6 @@
 # Apiro CLI
 
-Look up, send and test your application's API requests and manage project mocks from the command line.
+Look up, send and test your application's API requests, execute scenarios with CI reports, run a local HTTP mock server, and diagnose project setup from the command line.
 
 Use it in a terminal, in shell scripts and in CI. It works with the same `.apiro.json` project files as [Apiro Desktop](apiro-desktop.md).
 
@@ -13,12 +13,14 @@ New here, with no project yet? Start with [Create a project](#create-a-project).
 - [Quick start](#quick-start)
 - [Before you start](#before-you-start)
 - [See your projects](#see-your-projects)
-- [List requests](#list-requests)
-- [Show a request](#show-a-request)
+- [List requests and scenarios](#list-requests-and-scenarios)
+- [Show a request or export cURL](#show-a-request-or-export-curl)
 - [Send a request](#send-a-request)
 - [Change a request before sending](#change-a-request-before-sending)
 - [Preview without sending](#preview-without-sending)
-- [Mock rules](#mock-rules)
+- [Scenarios and CI reports](#scenarios-and-ci-reports)
+- [Mock rules and local mock server](#mock-rules-and-local-mock-server)
+- [Diagnose project setup](#diagnose-project-setup)
 - [Environments](#environments)
 - [Variables](#variables)
 - [Passwords, tokens and API keys](#passwords-tokens-and-api-keys)
@@ -53,15 +55,16 @@ Make your application publish its API with the [Apiro SDK](apiro-sdk.md), start 
 ```
 apiro import shop --from http://localhost:8080/apiro/manifest --token <token>
 apiro env add shop dev
+apiro doctor shop -e dev
 apiro list shop
 apiro send shop <request-id> -e dev --pretty
 ```
 
-`shop` is the project name you choose. Copy `<request-id>` (or a unique prefix of it) from `apiro list`.
+`shop` is the project name you choose. Copy `<request-id>` (or a unique prefix of it) from `apiro list`. You can also import directly from an OpenAPI 3.x / Swagger 2.0 JSON spec or a Postman Collection v2.x JSON file.
 
 ## Before you start
 
-The examples below use a project named `shop` and an environment named `dev`. Replace them with your own names, and `<request-id>` with an id from [`apiro list`](#list-requests).
+The examples below use a project named `shop` and an environment named `dev`. Replace them with your own names, and `<request-id>` with an id from [`apiro list`](#list-requests-and-scenarios).
 
 In PowerShell, macOS or Linux shells, wrap any argument containing `${...}` in single quotes so the shell does not expand it.
 
@@ -70,7 +73,9 @@ For built-in help on any command:
 ```
 apiro help
 apiro help send
+apiro help scenario
 apiro help mock
+apiro help doctor
 ```
 
 ## See your projects
@@ -81,7 +86,7 @@ apiro projects
 
 Shows each project's name and file path. A project marked `(file not found)` was moved or deleted.
 
-## List requests
+## List requests and scenarios
 
 ```
 apiro list shop
@@ -101,9 +106,9 @@ Requests
   a84e21c7-0b5f-4e39-8d6a-7c92f1b3e504  GET     Orders / getOrder
 ```
 
-Use each request's id in `show` and `send`, since two folders can hold requests with the same name.
+Pass `--json` to print the project listing as structured JSON. Use each request's id in `show` and `send`, since two folders can hold requests with the same name.
 
-## Show a request
+## Show a request or export cURL
 
 ```
 apiro show shop <request-id>
@@ -136,8 +141,10 @@ Nothing is sent. You inspect the saved request together with every referenced va
 | `apiro show shop <request-id> --body` | Prints only the request body |
 | `apiro show shop <request-id> --body > body.json` | Saves the body to a file you can edit |
 | `apiro show shop <request-id> --json` | Prints request details as JSON |
+| `apiro show shop <request-id> -e dev --curl` | Prints the request as a `curl` command with secrets masked |
+| `apiro show shop <request-id> -e dev --curl --reveal` | Prints the `curl` command with unmasked secret values |
 
-Secret values and credentials are hidden in output.
+Secret values and credentials are hidden in default output unless `--reveal` is passed with `--curl`.
 
 ## Send a request
 
@@ -145,19 +152,20 @@ Secret values and credentials are hidden in output.
 apiro send shop <request-id> -e dev
 ```
 
-Prints the response body to standard output and prints the status line (status, time, size) to standard error. No environment is active unless passed with `-e`. When `-e` selects a **mock environment**, Apiro evaluates the project's local mock rules instead of opening a network connection.
+Prints the response body to standard output and prints the status line (status, time, size) to standard error. No environment is active unless passed with `-e`. When `-e` selects a **mock environment** (or when `--mock` is passed), Apiro evaluates the project's local mock rules instead of opening a network connection.
 
 ![Terminal showing the apiro list and apiro send commands with a formatted response](/images/desktop/cli-send.png)
 
 | Option | What it does |
 |---|---|
 | `-e`, `--env <name>` | Uses the values of this environment |
-| `--pretty` | Indents a JSON response |
-| `-i`, `--include` | Also prints response headers |
 | `--var <name=value>` | Sets a variable for this send only (repeatable) |
+| `-i`, `--include` | Prints response status and headers before the body |
+| `--pretty` | Indents a JSON response |
 | `--json` | Prints the full result as JSON |
 | `--fail` | Exits with code `3` when status is 400 or higher |
 | `--allow-unresolved` | Sends even when some variables have no value |
+| `--mock` | Sends against the mock engine instead of the network |
 
 Save a formatted response to a file:
 
@@ -165,7 +173,7 @@ Save a formatted response to a file:
 apiro send shop <request-id> -e dev --pretty > response.json
 ```
 
-To trigger a specific manifest-generated edge or error mock case when using a mock environment, pass `-H "X-Mock-Case: <caseKey>"`.
+To trigger a specific manifest-generated edge or error mock case when using mocks, pass `-H "X-Mock-Case: <caseKey>"`.
 
 ## Change a request before sending
 
@@ -215,9 +223,39 @@ apiro send shop <request-id> -e dev --set qty:=5 --dry-run
 
 Nothing is sent, and secret values are masked as `***`.
 
-## Mock rules
+## Scenarios and CI reports
 
-Inspect and toggle mock rules stored in the project (including rules generated during `import` and `update`):
+List scenarios in a project or execute them headlessly in your terminal and CI pipelines, including CSV/TSV dataset passes and JUnit/HTML reports:
+
+```
+apiro scenario list shop
+apiro scenario run shop "Checkout Flow" -e dev --fail
+apiro scenario run shop "Checkout Flow" -e ci --dataset users.csv --junit reports/junit.xml --html reports/report.html --fail
+```
+
+| Option for `scenario run` | What it does |
+|---|---|
+| `-e`, `--env <name>` | Active environment name (supports mock environments) |
+| `--var <name=value>` | Override a variable for this run (repeatable) |
+| `--dataset <file>` | Run once per row of a CSV/TSV file |
+| `--delimiter <char>` | Dataset delimiter (default: comma, or tab for `.tsv`) |
+| `--no-header` | Treat first dataset row as data rather than headers |
+| `--start-row <n>` | 1-based start row for dataset |
+| `--end-row <n>` | 1-based end row for dataset |
+| `--stop-on-fail` | Halt remaining dataset rows after first failure |
+| `--junit <file>` | Write JUnit XML report to `<file>` |
+| `--html <file>` | Write HTML report to `<file>` |
+| `--json` | Print structured JSON run summary to stdout |
+| `--fail` | Exit with code `3` if the scenario or any dataset pass fails |
+| `-q`, `--quiet` | Suppress banner and verbose step progress |
+
+![Terminal output of apiro scenario run executing steps and writing CI reports](/images/desktop/cli-scenario.png)
+
+`<scenario-id-or-name>` matches by scenario id, unique id prefix, name, or `Folder / Name` path.
+
+## Mock rules and local mock server
+
+Inspect, toggle and serve mock rules stored in the project (including rules generated during `import` and `update`):
 
 | Command | What it does |
 |---|---|
@@ -226,6 +264,7 @@ Inspect and toggle mock rules stored in the project (including rules generated d
 | `apiro mock show <project> <rule-id>` | Prints full match conditions and responses for one rule as JSON |
 | `apiro mock enable <project> <rule-id>` | Enables a rule and saves the project |
 | `apiro mock disable <project> <rule-id>` | Disables a rule and saves the project |
+| `apiro mock serve <project>` | Starts a local HTTP mock server backed by the project's mock rules |
 
 `<rule-id>` accepts either the full rule id or a unique id prefix from `apiro mock list`.
 
@@ -239,6 +278,39 @@ Status tags shown in `apiro mock list` indicate rule lifecycle:
 - `endpoint removed`: endpoint was removed from the manifest (rule kept)
 - `manual` / `captured`: created manually or captured from a request/history response
 
+### Serve mocks over HTTP
+
+Start a local HTTP mock server for frontend apps, mobile simulators, or integration tests:
+
+```
+apiro mock serve shop --port 9000 -e mock --cors --watch
+```
+
+| Option for `mock serve` | What it does |
+|---|---|
+| `--port <number>` | Port to listen on (default: `9000`) |
+| `--host <address>` | Host address to bind (default: `127.0.0.1`) |
+| `-e`, `--env <name>` | Resolve `${variable}` values in mock responses using this environment |
+| `--cors` | Respond to CORS preflight (`OPTIONS`) and set `Access-Control-Allow-*` headers |
+| `--watch` | Watch the `.apiro.json` file and hot-reload rules when it changes |
+
+## Diagnose project setup
+
+Run `apiro doctor` to check a project for missing `baseUrl`, empty or unset auth secrets, unresolved `${...}` variables, and shadowed mock rules, with ready-to-run fix commands:
+
+```
+apiro doctor shop -e dev
+apiro doctor shop -e ci --fail
+```
+
+| Option | What it does |
+|---|---|
+| `-e`, `--env <environment>` | Check against this environment (defaults to active or single environment) |
+| `--json` | Print the diagnostic report as JSON |
+| `--fail` | Exit with code `1` when any error is found |
+
+![Terminal output of apiro doctor reporting missing variables and suggested fixes](/images/desktop/cli-doctor.png)
+
 ## Environments
 
 An environment is a named set of variables, for example one for local dev, one for staging and one for mocks.
@@ -249,7 +321,7 @@ An environment is a named set of variables, for example one for local dev, one f
 | `apiro env add shop dev` | Adds an environment |
 | `apiro env remove shop dev` | Removes an environment with all its values and secrets |
 
-Select an environment with `-e` when sending:
+Select an environment with `-e` when sending or running scenarios:
 
 ```
 apiro send shop <request-id> -e dev
@@ -297,7 +369,7 @@ Path parameters such as `${id}` in imported projects are initialized empty on th
 
 When a variable exists in multiple scopes, the first match wins:
 
-1. `--var` on `send`
+1. `--var` on `send` or `scenario run`
 2. Folder closest to the request
 3. Environment selected with `-e`
 4. Project
@@ -343,7 +415,7 @@ apiro send shop <request-id> -e dev --set password=${password}
 
 ## Create a project
 
-Apiro builds a project directly from your application's manifest (see the [Apiro SDK](apiro-sdk.md)).
+Apiro builds a project from your application's manifest (see the [Apiro SDK](apiro-sdk.md)), an OpenAPI 3.x / Swagger 2.0 JSON spec, or a Postman Collection v2.x JSON file.
 
 From a running application:
 
@@ -353,17 +425,19 @@ apiro import shop --from http://localhost:8080/apiro/manifest
 
 If the application enforces an access token, add `--token <token>` (the token is never saved).
 
-From an exported manifest file:
+From an exported manifest, OpenAPI/Swagger JSON, or Postman v2.x JSON file:
 
 ```
 apiro import shop --from shop-manifest.json --base-url http://localhost:8080
+apiro import shop --from openapi.json --base-url http://localhost:8080
+apiro import shop --from collection.postman_collection.json
 ```
 
 When importing endpoints that declare responses or global errors, Apiro also generates default mock cases (including `401 Unauthenticated` cases for restricted endpoints) and prints the mock rule count.
 
 Project names may contain up to 64 letters, digits, `-` or `_` and start with a letter or digit (case-insensitive).
 
-Next, [add an environment](#environments) and [list requests](#list-requests).
+Next, [add an environment](#environments), run [`apiro doctor`](#diagnose-project-setup) if needed, and [list requests](#list-requests-and-scenarios).
 
 ## Update a project
 
@@ -411,10 +485,10 @@ Response bodies print to `stdout`, while status lines and warnings go to `stderr
 
 | Exit code | Meaning |
 |---|---|
-| 0 | Success (`send` received a response) |
-| 1 | Runtime failure (e.g., server unreachable) |
+| 0 | Success (`send` received a response, or `scenario run` passed) |
+| 1 | Runtime failure (e.g., server unreachable, or `doctor --fail` found an error) |
 | 2 | Invalid command, missing argument, or unresolved variable |
-| 3 | With `--fail`, HTTP status was 400 or higher |
+| 3 | With `--fail`, HTTP status was 400+ (`send`) or a scenario/dataset run failed (`scenario run`) |
 
 ```
 apiro send shop <request-id> -e dev --fail -q
@@ -435,7 +509,8 @@ On macOS and Linux, check `echo $?`.
 ```
 apiro import shop --from shop-manifest.json --base-url http://localhost:8080 -q
 apiro var set shop token "$API_TOKEN" -e ci --secret
-apiro send shop <request-id> -e ci --fail -q
+apiro doctor shop -e ci --fail -q
+apiro scenario run shop "Checkout Flow" -e ci --junit reports/junit.xml --html reports/report.html --fail -q
 ```
 
 ## Where your data is kept
@@ -453,7 +528,7 @@ Close a project in Apiro Desktop before modifying it with CLI commands so neithe
 | `No project named ...` | Run `apiro projects` to check registered project names |
 | `No request with id ...` | Run `apiro list <project>` and copy the id |
 | `No mock rule ...` | Run `apiro mock list <project>` and copy the rule id or unique prefix |
-| `Undefined variables: ...` | Pass `-e <env>` or set values with `apiro var set` |
+| `Undefined variables: ...` | Pass `-e <env>` or set values with `apiro var set`, or run `apiro doctor` |
 | `secret ... has no value on this machine` | Set it with `apiro var set ... --secret` |
 | Status is 401 or 403 | Verify your token and header config using `--dry-run` |
 | Path variable is empty in URL | Set it on its folder with [`--folder`](#folder-values) |
@@ -462,7 +537,6 @@ Close a project in Apiro Desktop before modifying it with CLI commands so neithe
 
 ## Current limits
 
-- Scenarios are listed by `apiro list` and executed in Apiro Desktop.
 - Form, multipart and binary bodies cannot be edited inline via CLI `--set`.
 - Single-send CLI overrides (`--set`, `--query`, `-H`) are not written back to the `.apiro.json` file.
 
@@ -472,12 +546,15 @@ Close a project in Apiro Desktop before modifying it with CLI commands so neithe
 |---|---|
 | `apiro projects` | Shows registered projects |
 | `apiro list <project>` | Lists requests, environments and scenarios |
-| `apiro show <project> <request-id>` | Inspects one request and its variables |
-| `apiro send <project> <request-id>` | Sends one request (or runs against mock rules in a mock env) |
-| `apiro mock list`, `show`, `enable`, `disable` | Lists, inspects and toggles project mock rules |
+| `apiro show <project> <request-id>` | Inspects one request, its variables, or exports `--curl` |
+| `apiro send <project> <request-id>` | Sends one request (or runs against mock rules with `--mock` / mock env) |
+| `apiro scenario list <project>` | Lists scenarios with step counts and configured datasets |
+| `apiro scenario run <project> <scenario>` | Runs a scenario (and optional CSV/TSV dataset) with JUnit/HTML/JSON reports |
+| `apiro mock list`, `show`, `enable`, `disable`, `serve` | Lists, inspects, toggles and serves project mock rules over HTTP |
+| `apiro doctor <project>` | Checks `baseUrl`, secrets, unresolved variables and shadowed mock rules |
 | `apiro env list`, `add`, `remove` | Manages environments |
 | `apiro var list`, `set`, `remove` | Manages project, environment and folder variables |
-| `apiro import <name> --from <source>` | Creates a project (and generates mock cases) from a manifest |
+| `apiro import <name> --from <source>` | Creates a project from an Apiro manifest, OpenAPI/Swagger JSON, or Postman JSON |
 | `apiro update <name>` | Re-imports a manifest and reports request + mock drift |
 | `apiro add <name> <file>` | Registers an existing project file |
 | `apiro remove <name>` | Unregisters a project without deleting its file |

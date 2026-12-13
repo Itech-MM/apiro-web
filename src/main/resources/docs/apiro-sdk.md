@@ -31,8 +31,8 @@ Your Spring app  ──(SDK)──▶  GET /apiro/manifest  ──▶  Apiro Des
 
 1. At startup, the SDK inspects the routes registered in Spring MVC.
 2. It builds the manifest once and exposes it at `/apiro/manifest`.
-3. Apiro fetches the manifest, creates your project folders and requests, and generates multi-case mock rules when response or error metadata is declared.
-4. When your API evolves, re-import into Apiro: new requests are added, updated ones refresh safely, user edits are preserved, and mock rule drift is flagged side-by-side.
+3. Apiro fetches the manifest, creates your project folders and requests, suggests multi-step scenarios, and generates multi-case mock rules when response or error metadata is declared.
+4. When your API evolves, re-import into Apiro: new requests are added, updated ones refresh safely, user edits are preserved, live responses are checked for contract drift against declared schemas, and mock rule drift is flagged side-by-side.
 
 The endpoint is **off by default** and protected by an access token.
 
@@ -175,7 +175,7 @@ Tokens are compared in constant time and responses include `Cache-Control: no-st
 
 With your application running:
 
-**In Apiro Desktop:** create a new project, choose **Running application**, enter `http://localhost:8080/apiro/manifest`, paste the access token, then click **Load** to review endpoints and generated mock cases before importing.
+**In Apiro Desktop:** create a new project, choose **Running application**, enter `http://localhost:8080/apiro/manifest`, paste the access token, then click **Load** to review endpoints, generated mock cases, and suggested scenarios before importing.
 
 **In the Apiro CLI:**
 
@@ -189,7 +189,7 @@ Later, when your controllers or DTOs change:
 apiro update shop --token <token>
 ```
 
-The access token is used only for the HTTP call and is never written into `.apiro.json`.
+Apiro Desktop and the Apiro CLI can also import OpenAPI 3.x / Swagger 2.0 JSON specs and Postman Collection v2.x JSON files using the same import flow. The access token is used only for the HTTP call and is never written into `.apiro.json`.
 
 ## Export the manifest to a file
 
@@ -295,7 +295,7 @@ The manifest is plain, versioned JSON (`manifestVersion: 1`). Framework producer
 </dependency>
 ```
 
-Manifest readers in Apiro also accept additive `endpoints[*].responses` and top-level `errors` entries without bumping `manifestVersion`, using them to generate multi-case mock rules (`X-Mock-Case` header cases, `401 Unauthenticated` cases) and seed project-wide `MockProfile` error templates on import and re-import:
+Manifest readers in Apiro also accept additive `endpoints[*].responses` and top-level `errors` entries without bumping `manifestVersion`, using them to generate multi-case mock rules (`X-Mock-Case` header cases, `401 Unauthenticated` cases), verify live responses for contract drift, and seed project-wide `MockProfile` error templates on import and re-import:
 
 ```json
 {

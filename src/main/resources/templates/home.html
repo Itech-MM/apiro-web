@@ -9,7 +9,7 @@
             <div class="hero-copy" data-enter>
                 <p class="eyebrow" style="--i: 0">Open-source API workbench &middot; Spring Boot 2.7&ndash;4.1 &middot; Java 17+</p>
                 <h1 style="--i: 1"><span>Test APIs. Automate Workflows.</span> <span class="grad">Stay in Control.</span></h1>
-                <p class="lead" style="--i: 2">Apiro reads your Spring routes, imports requests and mock cases into plain <code>.apiro.json</code> files, and runs stateful scenarios locally or in CI.</p>
+                <p class="lead" style="--i: 2">Apiro imports Spring manifests, OpenAPI/Swagger specs, Postman collections and cURL commands into plain <code>.apiro.json</code> files, detects contract drift, serves local HTTP mocks, and runs stateful scenarios locally or in CI.</p>
                 <p class="actions" style="--i: 3">
                     <a class="button" href="#setup">Set up your application</a>
                     <a class="button secondary" th:href="@{/docs}">Read the docs</a>
@@ -62,7 +62,7 @@
                             <span class="path-spec">JavaFX App</span>
                         </div>
                         <h3>Apiro Desktop</h3>
-                        <p>Send requests, configure Before send / After response pipelines, manage local mock cases, and build visual scenarios.</p>
+                        <p>Send requests, inspect JSON path trees, pin &amp; diff responses, serve local HTTP mocks, and build visual scenarios.</p>
                         <span class="path-cta">Read the desktop guide</span>
                     </a>
                 </li>
@@ -73,7 +73,7 @@
                             <span class="path-spec">Terminal &amp; CI</span>
                         </div>
                         <h3>Apiro CLI</h3>
-                        <p>Import manifests, send requests with field-level overrides, toggle mock rules and fail builds cleanly with predictable exit codes.</p>
+                        <p>Run scenarios with JUnit &amp; HTML reports, start a local mock server, diagnose setup with <code>doctor</code>, and export cURL.</p>
                         <span class="path-cta">Read the CLI guide</span>
                     </a>
                 </li>
@@ -95,13 +95,13 @@
     <section class="band" id="features">
         <div class="wrap split">
             <div>
-                <p class="section-kicker">Manifest sync</p>
-                <h2>Imports directly from Spring MVC</h2>
-                <p>Reads the routes Spring has registered to generate folders, requests, parameter schemas, validation hints, authorization wiring and default mock cases.</p>
+                <p class="section-kicker">Manifest &amp; spec sync</p>
+                <h2>Imports directly from Spring MVC, OpenAPI &amp; Postman</h2>
+                <p>Reads the routes Spring has registered—or OpenAPI 3.x, Swagger 2.0, Postman v2.x, and cURL—to generate folders, requests, validation hints, authorization wiring, suggested scenarios, and default mock cases.</p>
                 <ul class="checks">
                     <li>Generated from Spring mappings and Bean Validation rules</li>
-                    <li>Token-protected <code>/apiro/manifest</code> endpoint, off by default</li>
-                    <li>Automated <strong>Before send</strong> functions, prerequisites and <strong>After response</strong> captures</li>
+                    <li>Automatic <strong>Contract OK / Drift</strong> checks against declared response schemas</li>
+                    <li><strong>Project Doctor</strong> flags missing <code>baseUrl</code>, unset secrets, and unresolved variables</li>
                 </ul>
             </div>
             <!-- Screenshot placeholder: replace with <img th:src="@{/images/desktop/home-import.png}" width="1280" height="720" loading="lazy" decoding="async" alt="Manifest review step showing endpoints and generated mock case counts"> -->
@@ -128,12 +128,12 @@
         <div class="wrap split reverse">
             <div>
                 <p class="section-kicker">Orchestration</p>
-                <h2>Stateful scenarios &amp; CSV datasets</h2>
-                <p>Chain multi-step API flows in List or Diagram view, pass extracted values downstream, validate responses, and iterate across CSV or TSV datasets.</p>
+                <h2>Stateful scenarios, history builder &amp; CSV datasets</h2>
+                <p>Chain multi-step API flows in List or Diagram view, auto-build scenarios from History or manifest suggestions, and iterate across CSV or TSV datasets.</p>
                 <ul class="checks">
-                    <li>Extract values via JSON path, headers, regex or HTTP status</li>
-                    <li>Branch conditionally on <code>all</code>, <code>any</code>, or <code>else</code> rules</li>
-                    <li>Run parameterized passes with <code>${columnName}</code> and step overrides</li>
+                    <li>Create scenarios from History with auto-detected token/ID extractors</li>
+                    <li>Branch conditionally on <code>all</code>, <code>any</code>, or <code>else</code> rules with configurable diagram grids</li>
+                    <li>Run parameterized passes with <code>${columnName}</code> in Desktop or CI with JUnit/HTML reports</li>
                 </ul>
             </div>
             <!-- Screenshot placeholder: replace with <img th:src="@{/images/desktop/home-scenario.png}" width="1280" height="720" loading="lazy" decoding="async" alt="Scenario in diagram view with connected steps and conditional branches"> -->
@@ -159,12 +159,12 @@
     <section class="band" id="mocks">
         <div class="wrap split">
             <div>
-                <p class="section-kicker">Mock engine &amp; drift</p>
-                <h2>Multi-case mocks without a separate server</h2>
-                <p>Switch to a Mock environment to evaluate requests against local rules ranked by priority and specificity, seeded from your manifest and project Mock Profile.</p>
+                <p class="section-kicker">Mock engine &amp; HTTP server</p>
+                <h2>Multi-case mocks &amp; built-in local HTTP server</h2>
+                <p>Use an in-app Mock environment or start the built-in HTTP Mock Server (with CORS and live hit logs) to serve rules ranked by priority and specificity, seeded from your manifest and Mock Profile.</p>
                 <ul class="checks">
                     <li>Grouped endpoints with pinned case tabs and <code>X-Mock-Case</code> forcing</li>
-                    <li>Live <strong>Test match</strong> simulator and automatic <code>SHADOWED</code> rule detection</li>
+                    <li>Live <strong>Test match</strong> simulator, HTTP hit logs, and <code>SHADOWED</code> rule detection</li>
                     <li>Re-import drift flags (<code>OUT OF DATE</code>, <code>ENDPOINT REMOVED</code>) with side-by-side diff</li>
                 </ul>
             </div>
@@ -193,11 +193,11 @@
             <div>
                 <p class="section-kicker">Command line</p>
                 <h2>Built for terminals, scripts, and CI</h2>
-                <p>Inspect endpoints, override single JSON fields, trigger dry runs, toggle mock rules and run requests from any shell with script-friendly output streams.</p>
+                <p>Execute scenarios with JUnit and HTML reports, serve local HTTP mocks with hot-reload, run <code>doctor</code> checks, export cURL, and send requests from any shell.</p>
                 <ul class="checks">
-                    <li>Reads the exact same <code>.apiro.json</code> files as Desktop</li>
-                    <li>Inline <code>--set</code>, <code>--remove</code>, <code>--query</code>, <code>--dry-run</code> and <code>--fail</code> flags</li>
-                    <li><code>apiro mock list</code>, <code>show</code>, <code>enable</code> and <code>disable</code> subcommands</li>
+                    <li><code>apiro scenario run</code> with <code>--dataset</code>, <code>--junit</code>, <code>--html</code>, and <code>--fail</code></li>
+                    <li><code>apiro mock serve</code> with <code>--port</code>, <code>--cors</code>, and <code>--watch</code></li>
+                    <li><code>apiro doctor</code>, <code>apiro show --curl</code>, and <code>apiro send --mock</code></li>
                 </ul>
             </div>
             <!-- Screenshot placeholder: replace with <img th:src="@{/images/desktop/cli-send.png}" width="1280" height="480" loading="lazy" decoding="async" alt="Terminal running apiro list, apiro send, and apiro mock list"> -->
@@ -234,13 +234,13 @@
                 </li>
                 <li>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.9-3M4 5v4h4"/><path d="M4 13a8 8 0 0 0 14.9 3M20 19v-4h-4"/></svg>
-                    <h3>Safe re-imports &amp; drift diffing</h3>
-                    <p>Re-import whenever code changes. New endpoints are added, edited requests and mocks are preserved, and schema drift is surfaced side by side.</p>
+                    <h3>JSON Tree, Pin &amp; Diff inspector</h3>
+                    <p>Search JSON response paths, save values straight to variables, pin any response baseline, and inspect side-by-side diffs across runs.</p>
                 </li>
                 <li>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
-                    <h3>Before send &amp; After response</h3>
-                    <p>Compute HMAC/SHA-256 digests, auto-run login prerequisites when tokens expire, and capture session or environment values cleanly.</p>
+                    <h3>Command Palette &amp; Quick Settings</h3>
+                    <p>Jump anywhere with <code>Ctrl+K</code> or <code>Ctrl+Shift+P</code>, toggle side-by-side split layouts, and manage Before send hooks or captures in one drawer.</p>
                 </li>
                 <li>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 17.5h7M17.5 14v7"/></svg>
