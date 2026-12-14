@@ -52,7 +52,7 @@ Most Spring Boot applications only need `apiro-spring-boot-starter`, which bring
 
 - Java 8 or later
 - Spring MVC (servlet-based). Spring WebFlux is not supported
-- Tested against Spring Boot 2.7 to 4.1 and Spring Framework 5.3 to 7.0
+- Supports Spring Boot 2.7 to 4.1 and Spring Framework 4.0 to 7.0 (tested in CI on 4.3 to 7.0)
 
 ## Spring Boot setup
 
@@ -121,6 +121,16 @@ Place `@EnableApiro` on any `@Configuration` class:
 @EnableApiro
 public class AppConfig {
 }
+```
+
+For legacy Spring 4 XML applications (`dispatcher-servlet.xml` with `<mvc:annotation-driven/>`), register `ApiroWebMvcConfiguration` inside a `dev` profile instead:
+
+```xml
+<beans profile="dev">
+    <context:annotation-config/>
+    <context:property-placeholder location="classpath:apiro.properties" ignore-unresolvable="true"/>
+    <bean class="io.github.itech_mm.apiro.spring.webmvc.ApiroWebMvcConfiguration"/>
+</beans>
 ```
 
 All properties in [Configuration](#configuration) are read from the Spring `Environment` and work with any property source you already configure.
