@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Apiro: Test APIs. Automate Workflows. Stay in Control.', 'Apiro is a developer-focused API testing, mocking, and orchestration tool built to make API execution, validation, and workflow automation simpler.')}"></head>
+<head th:replace="~{fragments/layout :: head('Apiro: API testing, mocks and scenarios', 'Apiro is a tool for developers to send API requests, mock responses and run multi-step scenarios from a desktop app or the command line.')}"></head>
 <body>
 <header th:replace="~{fragments/layout :: header}"></header>
 <main id="content">
@@ -8,8 +8,8 @@
         <div class="wrap">
             <div class="hero-copy" data-enter>
                 <p class="eyebrow" style="--i: 0">Open-source API workbench &middot; v[[${site != null ? site.appVersion() : '1.0.0'}]] &middot; Windows, macOS &amp; Linux</p>
-                <h1 style="--i: 1"><span>Test APIs. Automate Workflows.</span> <span class="grad">Stay in Control.</span></h1>
-                <p class="lead" style="--i: 2">Apiro imports and exports <code>.apiro.json</code>, Postman v2.1, and OpenAPI 3.0 specs, detects contract drift, serves local HTTP mocks, and runs stateful scenarios locally or in CI.</p>
+                <h1 style="--i: 1"><span>Test, mock and script</span> <span class="grad">your APIs</span></h1>
+                <p class="lead" style="--i: 2">Apiro sends requests, serves local HTTP mocks and runs multi-step scenarios on your machine or in CI. It warns you when a response no longer matches its declared schema, and it works with <code>.apiro.json</code>, Postman v2.1 and OpenAPI 3.0 files.</p>
                 <p class="actions" style="--i: 3">
                     <a class="button" href="#download">Download v[[${site != null ? site.appVersion() : '1.0.0'}]]</a>
                     <a class="button secondary" href="#setup">Set up SDK</a>
@@ -17,7 +17,7 @@
                 </p>
             </div>
 
-            <!-- Screenshot placeholder: replace with <img th:src="@{/images/desktop/home-main-window.png}" width="1280" height="720" fetchpriority="high" decoding="async" alt="Apiro Desktop main window with request tree, active editor, Before send / After response toolbar, and response panel"> -->
+            <!-- Screenshot placeholder: replace with  -->
             <figure class="shot shot-placeholder hero-shot" tabindex="0">
                 <div class="shot-placeholder-bar">
                     <span class="shot-dots" aria-hidden="true"><span></span><span></span><span></span></span>
@@ -53,7 +53,7 @@
             <div class="section-head">
                 <p class="section-kicker">Architecture</p>
                 <h2>One project file, three ways in</h2>
-                <p class="section-sub">Keep requests, environments, scenarios and mocks in a single <code>.apiro.json</code> file shared across your desktop, terminal and Spring codebase.</p>
+                <p class="section-sub">Requests, environments, scenarios and mocks live in one <code>.apiro.json</code> file. The desktop app and the CLI both open it, and with the SDK you can build it from your Spring code.</p>
             </div>
             <ol class="paths">
                 <li>
@@ -63,7 +63,7 @@
                             <span class="path-spec">JavaFX App</span>
                         </div>
                         <h3>Apiro Desktop</h3>
-                        <p>Send requests, inspect JSON path trees, pin &amp; diff responses, serve local HTTP mocks, and build visual scenarios.</p>
+                        <p>Send requests, search JSON responses, compare two runs, serve mocks and build scenarios as a list or a diagram.</p>
                         <span class="path-cta">Read the desktop guide</span>
                     </a>
                 </li>
@@ -74,7 +74,7 @@
                             <span class="path-spec">Terminal &amp; CI</span>
                         </div>
                         <h3>Apiro CLI</h3>
-                        <p>Run scenarios with JUnit &amp; HTML reports, start a local mock server, diagnose setup with <code>doctor</code>, and export cURL.</p>
+                        <p>Run scenarios with JUnit and HTML reports, start a mock server, check your setup with <code>doctor</code> and export cURL.</p>
                         <span class="path-cta">Read the CLI guide</span>
                     </a>
                 </li>
@@ -85,7 +85,7 @@
                             <span class="path-spec">Spring Starter</span>
                         </div>
                         <h3>Apiro SDK</h3>
-                        <p>Inspect Spring MVC routes, bean validation constraints, security annotations and response schemas with zero hand-written specs.</p>
+                        <p>Reads your Spring MVC routes, Bean Validation rules and security annotations, so you don't write API specs by hand.</p>
                         <span class="path-cta">Read the SDK guide</span>
                     </a>
                 </li>
@@ -98,7 +98,7 @@
             <div class="section-head">
                 <p class="section-kicker">Release v[[${site.appVersion()}]]</p>
                 <h2>Download Apiro Desktop &amp; CLI</h2>
-                <p class="section-sub">Desktop installers include a bundled Java runtime. Apiro CLI is a portable archive requiring Java 17 or later.</p>
+                <p class="section-sub">The desktop installers come with Java included. The CLI is a portable archive and needs Java 17 or later.</p>
             </div>
             <div class="download-grid">
                 <article class="download-card">
@@ -178,11 +178,11 @@
         <div class="wrap split">
             <div>
                 <p class="section-kicker">Manifest &amp; spec sync</p>
-                <h2>Imports directly from Spring MVC, OpenAPI &amp; Postman</h2>
-                <p>Reads the routes Spring has registered—or OpenAPI 3.x, Swagger 2.0, Postman v2.x, and cURL—to generate folders, requests, validation hints, authorization wiring, suggested scenarios, and default mock cases.</p>
+                <h2>Import from Spring MVC, OpenAPI or Postman</h2>
+                <p>Point Apiro at a running Spring app, or give it an OpenAPI 3.x, Swagger 2.0 or Postman v2.x file. It creates the folders and requests for you. When the source has enough detail, you also get validation hints, authorization settings, suggested scenarios and mock cases. You can paste in a cURL command too.</p>
                 <ul class="checks">
-                    <li>Generated from Spring mappings and Bean Validation rules</li>
-                    <li>Automatic <strong>Contract OK / Drift</strong> checks against declared response schemas</li>
+                    <li>Requests built from Spring mappings and Bean Validation rules</li>
+                    <li><strong>Contract OK / Drift</strong> checks against declared response schemas</li>
                     <li><strong>Project Doctor</strong> flags missing <code>baseUrl</code>, unset secrets, and unresolved variables</li>
                 </ul>
             </div>
@@ -210,12 +210,12 @@
         <div class="wrap split reverse">
             <div>
                 <p class="section-kicker">Orchestration</p>
-                <h2>Stateful scenarios, history builder &amp; CSV datasets</h2>
-                <p>Chain multi-step API flows in List or Diagram view, auto-build scenarios from History or manifest suggestions, and iterate across CSV or TSV datasets.</p>
+                <h2>Chain requests into scenarios</h2>
+                <p>Pass values from one request to the next and edit the flow as a list or a diagram. You can start from your History or a suggested scenario, then run it once for every row of a CSV or TSV file.</p>
                 <ul class="checks">
-                    <li>Create scenarios from History with auto-detected token/ID extractors</li>
-                    <li>Branch conditionally on <code>all</code>, <code>any</code>, or <code>else</code> rules with configurable diagram grids</li>
-                    <li>Run parameterized passes with <code>${columnName}</code> in Desktop or CI with JUnit/HTML reports</li>
+                    <li>Scenarios built from History pick up tokens and IDs for you</li>
+                    <li>Branch on <code>all</code>, <code>any</code> or <code>else</code> rules</li>
+                    <li>Use <code>${columnName}</code> in dataset runs, with JUnit and HTML reports in CI</li>
                 </ul>
             </div>
             <!-- Screenshot placeholder: replace with <img th:src="@{/images/desktop/home-scenario.png}" width="1280" height="720" loading="lazy" decoding="async" alt="Scenario in diagram view with connected steps and conditional branches"> -->
@@ -241,13 +241,13 @@
     <section id="mocks">
         <div class="wrap split">
             <div>
-                <p class="section-kicker">Mock engine &amp; HTTP server</p>
-                <h2>Multi-case mocks &amp; built-in local HTTP server</h2>
-                <p>Use an in-app Mock environment or start the built-in HTTP Mock Server (with CORS and live hit logs) to serve rules ranked by priority and specificity, seeded from your manifest and Mock Profile.</p>
+                <p class="section-kicker">Mocks</p>
+                <h2>Mock responses inside the app or over HTTP</h2>
+                <p>Switch to a Mock environment to test inside the app, or start the HTTP mock server so other clients can call it. Rules are matched by priority, then by how specific they are. If your manifest has response details, importing it creates a first set for you.</p>
                 <ul class="checks">
-                    <li>Grouped endpoints with pinned case tabs and <code>X-Mock-Case</code> forcing</li>
-                    <li>Live <strong>Test match</strong> simulator, HTTP hit logs, and <code>SHADOWED</code> rule detection</li>
-                    <li>Re-import drift flags (<code>OUT OF DATE</code>, <code>ENDPOINT REMOVED</code>) with side-by-side diff</li>
+                    <li>Several cases per endpoint, and <code>X-Mock-Case</code> to force one</li>
+                    <li><strong>Test match</strong>, live request logs and a <code>SHADOWED</code> warning for rules that can never match</li>
+                    <li>Re-import flags rules that are <code>OUT OF DATE</code> or show <code>ENDPOINT REMOVED</code></li>
                 </ul>
             </div>
             <!-- Screenshot placeholder: replace with <img th:src="@{/images/desktop/home-mocks.png}" width="1280" height="720" loading="lazy" decoding="async" alt="Mocks page with grouped endpoints, case tabs, Mock profile, and Test match"> -->
@@ -274,8 +274,8 @@
         <div class="wrap split reverse">
             <div>
                 <p class="section-kicker">Command line</p>
-                <h2>Built for terminals, scripts, and CI</h2>
-                <p>Execute scenarios with JUnit and HTML reports, serve local HTTP mocks with hot-reload, run <code>doctor</code> checks, export cURL, and send requests from any shell.</p>
+                <h2>Use it from a terminal, a script or CI</h2>
+                <p>The CLI opens the same project files as the desktop app. It sends requests, runs scenarios, serves mocks that reload when the file changes, and tells you what's missing before you hit send.</p>
                 <ul class="checks">
                     <li><code>apiro scenario run</code> with <code>--dataset</code>, <code>--junit</code>, <code>--html</code>, and <code>--fail</code></li>
                     <li><code>apiro mock serve</code> with <code>--port</code>, <code>--cors</code>, and <code>--watch</code></li>
@@ -305,29 +305,29 @@
     <section>
         <div class="wrap">
             <div class="section-head">
-                <p class="section-kicker">Design principles</p>
-                <h2>Your projects stay in your hands</h2>
+                <p class="section-kicker">More features</p>
+                <h2>Your projects are files on your disk</h2>
             </div>
             <ul class="bento">
                 <li class="bento-lead">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg>
-                    <h3>Portable <code>.apiro.json</code>, Postman &amp; OpenAPI transfer</h3>
-                    <p>Every project lives in a single human-readable file on disk beside your code, while secrets and local history stay isolated in a git-ignored <code>.apiro</code> folder. Import or export cleanly across native <code>.apiro.json</code>, Postman v2.1, and OpenAPI 3.0 with optional secret filtering.</p>
+                    <h3>One file per project</h3>
+                    <p>A project is a readable file you can keep next to your code. Secrets and history go in a separate <code>.apiro</code> folder, which you should keep out of Git. You can export to <code>.apiro.json</code>, Postman v2.1 or OpenAPI 3.0.</p>
                 </li>
                 <li>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.9-3M4 5v4h4"/><path d="M4 13a8 8 0 0 0 14.9 3M20 19v-4h-4"/></svg>
-                    <h3>JSON Tree, Pin &amp; Diff inspector</h3>
-                    <p>Search JSON response paths, save values straight to variables, pin any response baseline, and inspect side-by-side diffs across runs.</p>
+                    <h3>Response inspector</h3>
+                    <p>Search a JSON response, save a value as a variable, or pin a response and diff later runs against it.</p>
                 </li>
                 <li>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
-                    <h3>Sample Project, Interactive Tour &amp; Diagnostics</h3>
-                    <p>Try the built-in <strong>Apiro Demo Store</strong>, take the 5-step workspace tour, jump with <code>Ctrl+K</code> / <code>Ctrl+/</code>, and export redacted diagnostics bundles from <strong>Help</strong>.</p>
+                    <h3>Sample project and tour</h3>
+                    <p>Open the <strong>Apiro Demo Store</strong> and take the 5-step tour. <code>Ctrl+K</code> searches, <code>Ctrl+/</code> lists shortcuts, and <strong>Help</strong> can export a diagnostics file with secrets removed.</p>
                 </li>
                 <li>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 17.5h7M17.5 14v7"/></svg>
-                    <h3>Plugin themes &amp; icon packs</h3>
-                    <p>Install custom themes and icon packs from <code>.zip</code> archives or URLs in <strong>Settings &rarr; Plugins</strong> and hot-reload in place.</p>
+                    <h3>Themes and icon packs</h3>
+                    <p>Install them from a <code>.zip</code> file or a URL under <strong>Settings &rarr; Plugins</strong>. Reload applies them without a restart.</p>
                 </li>
             </ul>
         </div>
@@ -369,8 +369,8 @@
     <section>
         <div class="wrap">
             <div class="closing-card">
-                <h2>Test with confidence. Automate with control.</h2>
-                <p>Download Apiro v[[${site != null ? site.appVersion() : '1.0.0'}]] or explore the full documentation for Apiro Desktop, Apiro CLI and the Apiro SDK.</p>
+                <h2>Try it on your own API</h2>
+                <p>Download Apiro v[[${site != null ? site.appVersion() : '1.0.0'}]], or read the docs for the desktop app, the CLI and the SDK first.</p>
                 <p class="actions">
                     <a class="button" href="#download">Download v[[${site != null ? site.appVersion() : '1.0.0'}]]</a>
                     <a class="button secondary" th:href="@{/docs}">Read the docs</a>

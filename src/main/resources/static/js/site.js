@@ -62,6 +62,21 @@
         wrap.appendChild(button);
     });
 
+    var switcher = document.querySelector('.docs-switch');
+    if (switcher) {
+        document.addEventListener('click', function (event) {
+            if (!switcher.contains(event.target)) {
+                switcher.open = false;
+            }
+        });
+        switcher.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape' && switcher.open) {
+                switcher.open = false;
+                switcher.querySelector('summary').focus();
+            }
+        });
+    }
+
     var links = document.querySelectorAll('a[href]');
     links.forEach(function (link) {
         var href = link.getAttribute('href') || '';

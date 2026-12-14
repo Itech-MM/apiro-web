@@ -1,8 +1,8 @@
 # Apiro SDK
 
-The Apiro SDK lets your Spring application describe its own API to Apiro. Add one dependency, enable it in development, and your app publishes a **manifest**: a JSON description of every endpoint, parameter, request body schema, validation rule, security declaration, and optional response/error metadata. Apiro Desktop and the Apiro CLI import the manifest to generate ready-to-run requests and mock cases automatically.
+The Apiro SDK lets your Spring application describe its own API to Apiro. Add one dependency and enable it in development. Your app then publishes a **manifest**, a JSON file listing its endpoints, parameters, request body schemas, validation rules and security declarations, plus response and error details if there are any. Apiro Desktop and the Apiro CLI import it and create requests and mock cases for you.
 
-You never write or maintain API description files by hand; the manifest reflects the exact routes registered in Spring MVC.
+You don't have to write or maintain API description files. The manifest comes from the routes registered in Spring MVC.
 
 ## Contents
 
@@ -32,7 +32,7 @@ Your Spring app  ──(SDK)──▶  GET /apiro/manifest  ──▶  Apiro Des
 1. At startup, the SDK inspects the routes registered in Spring MVC.
 2. It builds the manifest once and exposes it at `/apiro/manifest`.
 3. Apiro fetches the manifest, creates your project folders and requests, suggests multi-step scenarios, and generates multi-case mock rules when response or error metadata is declared.
-4. When your API evolves, re-import into Apiro: new requests are added, updated ones refresh safely, user edits are preserved, live responses are checked for contract drift against declared schemas, and mock rule drift is flagged side-by-side.
+4. When your API changes, import again. Apiro adds new requests, updates changed ones and keeps your edits. It also checks live responses against the declared schemas and shows you which mock rules are out of date.
 
 The endpoint is **off by default** and protected by an access token.
 
@@ -44,7 +44,7 @@ The endpoint is **off by default** and protected by an access token.
 | `apiro-spring-webmvc` | Your app uses plain Spring MVC without Boot. Turns on with `@EnableApiro` | 8+ |
 | `apiro-spec` | You read or produce manifests directly. Plain model classes and validator, zero dependencies | 8+ |
 
-Most Spring applications only need `apiro-spring-boot-starter`, which pulls in the other modules transitively.
+Most Spring Boot applications only need `apiro-spring-boot-starter`, which brings in the other modules.
 
 ## Requirements
 
@@ -96,7 +96,7 @@ Apiro manifest endpoint is enabled at /apiro/manifest
 Apiro manifest token (generated, apiro.token is not set): <token>
 ```
 
-Your manifest is now live at `http://localhost:8080/apiro/manifest`. Continue with [Import into Apiro](#import-into-apiro).
+The manifest is now available at `http://localhost:8080/apiro/manifest`. Continue with [Import into Apiro](#import-into-apiro).
 
 ## Plain Spring MVC setup
 
@@ -156,7 +156,7 @@ apiro:
 
 ## The access token
 
-Because the manifest exposes your application's route surface, callers must send the token in the `X-Apiro-Token` header. Requests missing a valid token receive `401 Unauthorized`.
+The manifest lists all your routes, so callers must send a token in the `X-Apiro-Token` header. Requests missing a valid token receive `401 Unauthorized`.
 
 - **Set your own token:** `apiro.token=my-secret-token`
 - **Leave it unset:** a random token is generated on every startup and logged once.
@@ -199,7 +199,7 @@ Configure `apiro.export-file` to write the manifest to disk on every startup:
 apiro.export-file=build/apiro/manifest.json
 ```
 
-Parent directories are created automatically and permissions are restricted to the current user where supported. Use exported manifests in CI or when Apiro cannot reach a running server directly:
+Missing parent directories are created, and where the system supports it, only the current user gets access to the file. An exported manifest is useful in CI, or when Apiro can't reach your server:
 
 ```
 apiro import shop --from shop-manifest.json --base-url http://localhost:8080
@@ -207,7 +207,7 @@ apiro import shop --from shop-manifest.json --base-url http://localhost:8080
 
 ## What goes into the manifest
 
-The SDK inspects Spring MVC handler mappings and records only facts it can determine directly:
+The SDK reads Spring MVC handler mappings and records only what it can tell from them and your code:
 
 | Part | Taken from |
 |---|---|
@@ -221,7 +221,7 @@ The SDK inspects Spring MVC handler mappings and records only facts it can deter
 | Handler | Class name, method name and erased parameter types for accurate re-import matching |
 | Application | `spring.application.name`, context path and servlet path |
 
-Body classes resolve into named schemas. Nested objects, collections, generics and recursive structures are referenced safely without cycles. The manifest never exposes live data, credentials, tokens or secrets.
+Body classes become named schemas. Nested objects, collections, generics and recursive types are written as references, so there are no cycles. The manifest never contains live data, credentials, tokens or secrets.
 
 ## Security
 
@@ -237,13 +237,13 @@ The SDK reports only what your code explicitly declares:
 
 Annotations are inspected on the handler method first, then on the controller class and superclasses across both `javax` and `jakarta` packages.
 
-Because method annotations alone do not reveal *how* clients authenticate, specify your scheme via configuration:
+Method annotations don't say *how* clients authenticate, so set the scheme in your configuration:
 
 ```properties
 apiro.security.authentication=bearer
 ```
 
-Restricted endpoints then import with pre-wired authentication settings and placeholder variables ready for your environment secrets (plus an automatic `401 Unauthenticated` mock rule when generating mocks):
+Restricted endpoints are then imported with authentication already set up, using variables you fill in with your secrets. If mocks are generated, they also get a `401 Unauthenticated` rule.
 
 | Scheme | Variables in Apiro |
 |---|---|
@@ -261,7 +261,7 @@ apiro.exclude-packages=com.shop.internal
 
 ## Context path and servlet path
 
-Apiro constructs full request URLs from `contextPath + servletPath + path`. The SDK resolves them automatically:
+Apiro builds each request URL from `contextPath + servletPath + path`. The SDK works these out for you:
 
 | Written to the manifest | Read from, in order |
 |---|---|

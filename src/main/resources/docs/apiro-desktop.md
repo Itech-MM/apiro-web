@@ -1,6 +1,6 @@
 # Apiro Desktop
 
-Explore, send and test your application's API, simulate responses with built-in mocks or a local HTTP mock server, and chain requests into stateful scenarios.
+Use Apiro Desktop to send requests to your application, mock its responses (in the app or with a local HTTP server) and chain requests into scenarios.
 
 ## Contents
 
@@ -37,7 +37,7 @@ Explore, send and test your application's API, simulate responses with built-in 
 
 ## Install
 
-Download Apiro Desktop v1.0.0 for your operating system, or inspect all assets and checksums on the [v1.0.0 Release page](https://github.com/flexitech-mm/apiro/releases/tag/v1.0.0):
+Download Apiro Desktop v1.0.0 for your operating system. All files and checksums are on the [v1.0.0 Release page](https://github.com/flexitech-mm/apiro/releases/tag/v1.0.0):
 
 | Platform | Download | Notes |
 |---|---|---|
@@ -59,7 +59,7 @@ Get-FileHash .\Apiro-1.0.0-windows-x64.msi -Algorithm SHA256
 
 ## Quick start
 
-Want to explore right away without connecting an application? On the welcome screen click **Try sample project** (or choose **Help -> Load Sample Project**) to open **Apiro Demo Store**, and launch **Help -> Interactive Workspace Tour** for a guided 5-step walkthrough.
+You can try Apiro without connecting an application. Click **Try sample project** on the welcome screen (or choose **Help -> Load Sample Project**) to open **Apiro Demo Store**. **Help -> Interactive Workspace Tour** walks you through the window in 5 steps.
 
 To connect your own API:
 
@@ -76,7 +76,7 @@ To connect your own API:
 | Area | What it does |
 |---|---|
 | Left rail | Switch between **Requests**, **History**, **Environments** and **Mocks** |
-| Request tree | Your folders, requests and scenarios. Filter by text, item type or HTTP method, sort, collapse/expand, locate the active item, or drag to reorder and move. Folders automatically display domain corner badges (auth, users, orders, settings, health, files) |
+| Request tree | Your folders, requests and scenarios. Filter by text, item type or HTTP method, sort, collapse/expand, locate the active item, or drag to reorder and move. Folders get a small badge based on their subject (auth, users, orders, settings, health, files) |
 | Request editor (center) | Open tabs for requests and scenarios. Switch between **Top / Bottom** and **Side-by-side** split layouts (**Ctrl+Alt+L**), or collapse the sidebar (**Ctrl+\\**) |
 | Quick Settings (right drawer) | Collapsible panel (**Ctrl+J**) for quick edits to **Variables**, **Before send**, and **After response** without leaving the request |
 | Response panel | Status, time, size, headers, sent request, cookies, timeline, response history, JSON path tree, **Pin / Diff**, and **Contract** status |
@@ -95,7 +95,7 @@ Press **Ctrl+K** (**Cmd+K** on macOS) to search across open projects for request
 | `$` | Variables |
 | `#` | Requests |
 
-Press **Ctrl+Shift+P** (**Cmd+Shift+P** on macOS) to open the **Command Palette** directly to switch environments, toggle layouts, run **Project Doctor**, toggle TLS/cookies, switch themes, or import a cURL command.
+Press **Ctrl+Shift+P** (**Cmd+Shift+P** on macOS) to open the **Command Palette**. From there you can switch environments, toggle layouts, run **Project Doctor**, toggle TLS/cookies, switch themes or import a cURL command.
 
 ![Search and Command Palette dialog listing requests, folders, environments, variables and commands across open projects](/images/desktop/desktop-search.png)
 
@@ -119,7 +119,7 @@ Project settings (name, base URL, **Before send** defaults, authorization, heade
 
 ## Create a project from your application or spec
 
-Apiro creates a project directly from your application's manifest or from an existing API specification file.
+Apiro can create a project from your application's manifest or from an API specification file.
 
 ![New project dialog with the choice between a running application and a manifest, OpenAPI, or Postman file](/images/desktop/desktop-new-project.png)
 
@@ -129,7 +129,7 @@ Apiro creates a project directly from your application's manifest or from an exi
    - **Manifest file**: browse to an **Apiro manifest** (`apiro-manifest.json`), **OpenAPI 3.x / Swagger 2.0 JSON**, or **Postman Collection v2.x JSON** file, and enter the base URL if not provided by the file.
 3. Click **Load**. Apiro fetches and validates the source.
 4. **Review**: choose folders and requests with **Select all** or **Select none**. When endpoints declare responses or global errors, Review also displays how many mock cases will be generated per endpoint.
-5. **Scenarios**: review deterministic multi-step scenarios suggested from your endpoints (such as authentication followed by resource flows), filter by **All folders** or **Selected folders**, or pick **Select HIGH** to import high-confidence flows.
+5. **Scenarios**: review deterministic multi-step scenarios suggested from your endpoints (such as authentication followed by resource flows), filter by **All folders** or **Selected folders**, or pick **Select HIGH** to select only the high-confidence flows.
 6. Click **Import**.
 
 ![Manifest import Scenarios page listing suggested multi-step flows with confidence levels and folder scope](/images/desktop/desktop-import-scenarios.png)
@@ -142,21 +142,21 @@ Open **Project Settings**, open the manifest source page, and import again. Apir
 
 - New requests are added and changed requests are updated.
 - **Nothing is deleted.** Requests no longer present in the code are listed as removed and kept in your tree.
-- Open tabs with unsaved edits are skipped so your work in progress is never overwritten.
-- Generated mock rules track schema drift: unedited rules regenerate cleanly, while edited rules stay untouched and are marked **Out of date** so you can inspect a diff or regenerate on your own terms.
+- Open tabs with unsaved edits are skipped so your work isn't overwritten.
+- Generated mock rules follow schema changes. Rules you haven't edited are regenerated. Rules you edited are left alone and marked **Out of date**, so you can check the diff and decide whether to regenerate.
 
 You can scope comparisons to **Everything imported so far** or **Only these folders**.
 
 ## Project Doctor
 
-Open **File -> Project Doctor...** (or run **Project Doctor...** from the Command Palette) to scan the active project and environment for configuration problems before sending requests:
+Open **File -> Project Doctor...** (or run **Project Doctor...** from the Command Palette) to check the active project and environment for setup problems before you send anything:
 
 - Missing `${baseUrl}` value
 - Empty or unset auth and secret variables (`token`, `apiKey`, `password`, etc.)
 - Unresolved `${...}` variable references across requests, folders and project defaults
 - Shadowed mock rules
 
-When opening a project with missing `baseUrl` or unset auth secrets, Apiro prompts **Project Doctor** automatically so you can fill in values inline and click **Apply Fixes** (or jump to **Mocks** to fix shadowed rules). Each issue also shows the matching `apiro` CLI fix command.
+If you open a project with a missing `baseUrl` or unset auth secrets, **Project Doctor** opens by itself. Fill in the values there and click **Apply Fixes**, or go to **Mocks** to fix shadowed rules. Each issue also shows the matching `apiro` CLI fix command.
 
 ![Project Doctor dialog showing detected configuration issues with inline fix inputs and CLI equivalents](/images/desktop/desktop-doctor.png)
 
@@ -172,7 +172,7 @@ A request has a method, a URL and these sections:
 | Body | None, JSON, XML, Text, HTML, Form, Multipart (fields and files) or Binary |
 | Settings | Connect/socket timeouts, redirects, proxy and TLS verification for this request |
 
-Send with **Ctrl+Enter** (**Cmd+Enter** on macOS). Whenever the URL contains variables, a live **URL preview bar** below the URL field shows the resolved address (`→`) with a **Copy preview** button—or flags missing variables (`!`) with a shortcut to **Variables** in Quick Settings.
+Send with **Ctrl+Enter** (**Cmd+Enter** on macOS). Whenever the URL contains variables, a live **URL preview bar** below the URL field shows the resolved address (`→`) with a **Copy preview** button. If a variable is missing, the bar shows `!` and a shortcut to **Variables** in Quick Settings.
 
 ![Request editor with the query, headers, authorization, body, live URL preview bar and response panel](/images/desktop/desktop-request-editor.png)
 
@@ -187,17 +187,17 @@ To add your own items: **New Request** (**Ctrl+N**) or **New Folder**. Press **F
 
 ### Imported requests
 
-Requests imported from your application come with their path/query/header parameters, content types, body shapes and validation constraints already populated. Path variables such as `${id}` start empty on their folder so you can fill them once and reuse them across endpoints in that folder.
+Requests imported from your application already have their path, query and header parameters, content types, body shapes and validation rules filled in. Path variables such as `${id}` start empty on their folder so you can fill them once and reuse them across endpoints in that folder.
 
 ## Before send and After response
 
-Next to the URL bar, **Before send** and **After response** open the Quick Settings drawer to give every request automated setup and value extraction without writing external scripts. **Before send** can also be configured on a folder or project and inherited down the tree.
+Next to the URL bar, **Before send** and **After response** open the Quick Settings drawer so you can set up a request and pull values from its response without writing scripts. **Before send** can also be configured on a folder or project and inherited down the tree.
 
 ![Quick Settings drawer showing Before send and After response panels for computed values, prerequisites, and captures](/images/desktop/desktop-before-after.png)
 
 ### Computed values
 
-Define computed variables in **Before send** that evaluate fresh before a request runs. Click **Preview values** to verify outputs before sending.
+Computed variables defined in **Before send** are worked out again each time the request runs. Click **Preview values** to check them before sending.
 
 | Group | Functions |
 |---|---|
@@ -220,7 +220,7 @@ Set one or more requests to run automatically before the selected request (for e
 
 ### After response (Captures)
 
-Extract values from the response using **JSON path**, **Header**, **Regex** or **Status**, and store them either in the **Session** (in-memory for the open session) or in the active **Environment** (persisted). Captures also support optional lifetimes (**Expires in**, **Expires at**, or reading a JWT `exp` claim automatically) so prerequisites know when to refresh a token.
+Extract values from the response using **JSON path**, **Header**, **Regex** or **Status**, and store them either in the **Session** (in-memory for the open session) or in the active **Environment** (persisted). Captures also support optional lifetimes (**Expires in**, **Expires at**, or reading a JWT `exp` claim automatically) which tells prerequisites when to refresh a token.
 
 ## Variables
 
@@ -268,7 +268,7 @@ Configure authorization once on a project or folder and let child requests inher
 
 If your application declares its authentication scheme in the SDK, imported restricted requests already reference these variables.
 
-> **Secrets are stored locally outside the `.apiro.json` file** inside the `.apiro` folder next to it, so you can share or commit the project file safely without committing credentials. Secret files are not encrypted; do not share the `.apiro` folder.
+> **Secrets are not stored in the `.apiro.json` file.** They're kept in the `.apiro` folder next to it, so you can share or commit the project file without your credentials. The secret files aren't encrypted, so don't share the `.apiro` folder.
 
 ## Folders and inheritance
 
@@ -276,15 +276,15 @@ Folders share authorization, headers, variables, **Before send** rules (computed
 
 ## Response inspector, diff and contract drift
 
-The response panel includes dedicated tools for inspecting payloads, comparing runs and detecting backend schema drift:
+Use the response panel to read payloads, compare runs and spot changes in your backend's schema:
 
 | Feature | What it does |
 |---|---|
 | Tabs | Switch between **Body**, **Headers**, **Sent**, **Cookies**, **Timeline** and **History** (per-request past runs) |
 | JSON Path Tree | Click the tree toggle in the vertical response toolbar to search JSON keys, values or `$.path` expressions, **Copy value**, **Copy path**, or click **Save var** to store a value directly into your environment or project variables |
 | Pin & Diff | Click **Pin** on any response (or on an entry in the **History** tab) to set it as a baseline, then click **Diff** to compare headers and formatted bodies side by side |
-| Contract Drift | For imported requests whose manifest declares response schemas, Apiro validates the status code and JSON fields automatically and shows **Contract OK** or **Contract Drift (N)** in the response header |
-| Save as mock | Turn any live response directly into a mock rule or add it as a new case for that endpoint |
+| Contract Drift | For imported requests whose manifest declares response schemas, Apiro checks the status code and JSON fields and shows **Contract OK** or **Contract Drift (N)** in the response header |
+| Save as mock | Turn a live response into a mock rule or add it as a new case for that endpoint |
 
 ![Response panel showing the searchable JSON Path tree, Save var action bar, and Pin/Diff controls](/images/desktop/desktop-response-inspector.png)
 
@@ -340,11 +340,11 @@ Right-click a request in the tree or click **Save as mock** from a response or h
 
 Manifest-generated alternate status codes and global error cases match on a generated `X-Mock-Case` header (shown with a **Forced by header** badge in the editor). Add `-H "X-Mock-Case: <caseKey>"` or toggle the header in your request to deterministically trigger edge responses like `400`, `404` or `BusinessException`.
 
-Click **Test match** in the **Mocks** toolbar to simulate any HTTP method, path, headers and body against your enabled rules and jump straight to the winning rule without sending traffic.
+Click **Test match** in the **Mocks** toolbar and enter a method, path, headers and body. Apiro shows which enabled rule would win and takes you to it, without sending anything.
 
 ### Mock Profile and re-import drift tracking
 
-Click **Mock profile** on the **Mocks** page to configure project-wide response templates and JSON-path envelope patches (such as `$.code = UNAUTHORIZED` or `$.success = false`) across five standard slots:
+Click **Mock profile** on the **Mocks** page to configure response templates for the whole project, plus JSON-path patches to the response wrapper (such as `$.code = UNAUTHORIZED` or `$.success = false`). There are five slots:
 
 - `401 Unauthenticated`
 - `403 Forbidden`
@@ -354,7 +354,7 @@ Click **Mock profile** on the **Mocks** page to configure project-wide response 
 
 ![Mock Profile dialog configuring project-wide error slots and JSON-path patches](/images/desktop/desktop-mock-profile.png)
 
-When your manifest declares global `errors`, Apiro automatically seeds uncustomized profile slots and applies your patches to generated auth and error cases.
+When your manifest declares global `errors`, Apiro fills the profile slots you haven't changed and applies your patches to the generated auth and error cases.
 
 On manifest re-import:
 
@@ -362,11 +362,9 @@ On manifest re-import:
 - Edited generated rules are preserved and marked **OUT OF DATE** with a **View diff** dialog showing current vs latest manifest output side by side, plus **Regenerate** or **Convert to manual**.
 - Rules whose endpoint disappeared from the manifest are marked **ENDPOINT REMOVED** and kept until you delete them.
 
-![Mock diff dialog comparing an edited rule against the latest manifest case](/images/desktop/desktop-mock-diff.png)
-
 ## Scenarios
 
-A scenario runs a sequence of requests in order, passing extracted values from one step to the next to verify an entire workflow.
+A scenario runs requests in order and passes values from one step to the next, so you can test a whole workflow.
 
 ### Build a scenario
 
@@ -401,7 +399,7 @@ Pull values from a response into scenario variables for downstream steps as `${n
 
 ### Check the response
 
-Add assertions to determine whether a step passes:
+Add assertions to decide whether a step passes:
 
 | Check | Operators |
 |---|---|
@@ -438,19 +436,19 @@ Each step displays its HTTP status, duration, response payload, extracted variab
 
 ## History
 
-Every request sent and scenario executed is recorded in the project's history along with its response (including mocked responses). Open **History** from the left rail to:
+The project's history records every request you send and every scenario you run, with the responses (mocked ones too). Open **History** from the left rail to:
 
 - Filter runs by search query, kind (**All**, **Requests**, **Scenarios**, **Mocked**), status (**All**, **2xx**, **3xx**, **4xx**, **5xx / Err**) and HTTP method.
 - Open the **Inspector** side panel to view sent headers, response headers and formatted/tree response bodies.
 - Select two runs and click **Compare (2)** to view a side-by-side response diff.
-- Select two or more request runs and click **Create Scenario** to build a scenario with automatically detected data-flow extractors (such as tokens or IDs passed between calls) and status assertions.
+- Select two or more request runs and click **Create Scenario** to build a scenario from them. Apiro adds status assertions and detects values passed between calls, such as tokens or IDs.
 - Replay a run, copy it as a cURL command, or save a response as a mock rule.
 
 ![History page listing the requests and scenario runs with filter chips, inspector, Compare and Create Scenario controls](/images/desktop/desktop-history.png)
 
 ## Settings and plugins
 
-Open **Settings** from the top bar to configure application preferences across five sections:
+Open **Settings** from the top bar to change the app's preferences. There are five pages:
 
 | Page | What you can change |
 |---|---|
@@ -464,7 +462,7 @@ Request defaults apply whenever a project, folder or request does not override t
 
 ![Settings dialog with the general, request defaults, history, diagram and plugins pages](/images/desktop/desktop-settings.png)
 
-To author or drop in custom themes and icon packs manually, place plugin folders inside `~/.apiro/plugins/<plugin-id>` and click **Reload** under **Settings -> Plugins**.
+To add your own themes or icon packs by hand, put the plugin folders in `~/.apiro/plugins/<plugin-id>` and click **Reload** under **Settings -> Plugins**.
 
 ![Settings dialog showing the Plugins tab with installed themes and icon packs](/images/desktop/desktop-plugins.png)
 
@@ -472,7 +470,7 @@ To author or drop in custom themes and icon packs manually, place plugin folders
 
 - **Logs**: Application logs are written to `~/.apiro/logs/`. Open **Help -> View Logs...** to inspect logs inside Apiro or **Help -> Open Logs Folder** to browse the files directly.
 - **Diagnostics bundle**: Choose **Help -> Export Diagnostics...** to save a `.zip` support bundle with authorization tokens, passwords, and API keys redacted automatically.
-- **Updates and issues**: Apiro checks for new releases automatically, or you can check manually via **Help -> Check for Updates...**. To report a bug, open **Help -> Report an Issue...** or visit [GitHub Issues](https://github.com/flexitech-mm/apiro/issues/new).
+- **Updates and issues**: Apiro checks for new releases by itself. You can also check with **Help -> Check for Updates...**. To report a bug, open **Help -> Report an Issue...** or visit [GitHub Issues](https://github.com/flexitech-mm/apiro/issues/new).
 
 ## Keyboard shortcuts
 

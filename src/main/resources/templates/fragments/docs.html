@@ -6,17 +6,25 @@
         <label class="visually-hidden" for="doc-search">Search the docs</label>
         <input id="doc-search" type="search" name="q" maxlength="100" placeholder="Search documentation..." th:value="${query}">
     </form>
-    <nav aria-label="Documentation">
+    <details class="docs-switch">
+        <summary>
+            <span th:if="${active.isEmpty()}">Choose a guide</span>
+            <span th:each="p : ${pages}" th:if="${p.slug() == active}" th:text="${p.title()}">Guide</span>
+        </summary>
+        <nav aria-label="Guides">
+            <ul>
+                <li th:each="p : ${pages}">
+                    <a th:href="@{/docs/{slug}(slug=${p.slug()})}"
+                       th:text="${p.title()}"
+                       th:aria-current="${p.slug() == active} ? 'page'">Guide</a>
+                </li>
+            </ul>
+        </nav>
+    </details>
+    <nav class="docs-toc" aria-label="On this page" th:each="p : ${pages}" th:if="${p.slug() == active}">
         <ul>
-            <li th:each="p : ${pages}">
-                <a th:href="@{/docs/{slug}(slug=${p.slug()})}"
-                   th:text="${p.title()}"
-                   th:aria-current="${p.slug() == active} ? 'page'">Page</a>
-                <ul th:if="${p.slug() == active}">
-                    <li th:each="h : ${p.headings()}">
-                        <a th:href="'#' + ${h.id()}" th:text="${h.text()}">Heading</a>
-                    </li>
-                </ul>
+            <li th:each="h : ${p.headings()}">
+                <a th:href="'#' + ${h.id()}" th:text="${h.text()}">Heading</a>
             </li>
         </ul>
     </nav>

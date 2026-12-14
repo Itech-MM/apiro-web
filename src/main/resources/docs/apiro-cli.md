@@ -1,8 +1,8 @@
 # Apiro CLI
 
-Look up, send and test your application's API requests, execute scenarios with CI reports, run a local HTTP mock server, and diagnose project setup from the command line.
+Use the Apiro CLI to send your application's API requests, run scenarios with CI reports, serve mocks over HTTP and check your project setup from the command line.
 
-Use it in a terminal, in shell scripts and in CI. It works with the same `.apiro.json` project files as [Apiro Desktop](apiro-desktop.md).
+It runs in a terminal, a shell script or CI, and works with the same `.apiro.json` project files as [Apiro Desktop](apiro-desktop.md).
 
 New here, with no project yet? Start with [Create a project](#create-a-project).
 
@@ -40,7 +40,7 @@ New here, with no project yet? Start with [Create a project](#create-a-project).
 
 ## Install
 
-Download Apiro CLI v1.0.0 for your operating system, or inspect all assets and checksums on the [v1.0.0 Release page](https://github.com/flexitech-mm/apiro/releases/tag/v1.0.0):
+Download Apiro CLI v1.0.0 for your operating system. All files and checksums are on the [v1.0.0 Release page](https://github.com/flexitech-mm/apiro/releases/tag/v1.0.0):
 
 | Platform | Download | Launcher |
 |---|---|---|
@@ -141,7 +141,7 @@ Variables
   baseUrl  http://localhost:8080  from project
 ```
 
-Nothing is sent. You inspect the saved request together with every referenced variable and its resolved source. Variables marked `(missing)` require a value before sending.
+Nothing is sent. You see the saved request, each variable it uses and where the value comes from. Give any variable marked `(missing)` a value before you send.
 
 | Command | Result |
 |---|---|
@@ -161,8 +161,6 @@ apiro send shop <request-id> -e dev
 ```
 
 Prints the response body to standard output and prints the status line (status, time, size) to standard error. No environment is active unless passed with `-e`. When `-e` selects a **mock environment** (or when `--mock` is passed), Apiro evaluates the project's local mock rules instead of opening a network connection.
-
-![Terminal showing the apiro list and apiro send commands with a formatted response](/images/desktop/cli-send.png)
 
 | Option | What it does |
 |---|---|
@@ -185,7 +183,7 @@ To trigger a specific manifest-generated edge or error mock case when using mock
 
 ## Change a request before sending
 
-Overrides apply to a single `send` invocation; your saved `.apiro.json` file is untouched.
+Overrides apply to one `send` only. Your saved `.apiro.json` file doesn't change.
 
 ### Query parameters and headers
 
@@ -223,7 +221,7 @@ Save edited files as UTF-8. You can also pass a short inline body with `--body`.
 
 ## Preview without sending
 
-Add `--dry-run` to inspect the resolved URL, headers, authorization and body before transmitting:
+Add `--dry-run` to see the final URL, headers, authorization and body without sending:
 
 ```
 apiro send shop <request-id> -e dev --set qty:=5 --dry-run
@@ -233,7 +231,7 @@ Nothing is sent, and secret values are masked as `***`.
 
 ## Scenarios and CI reports
 
-List scenarios in a project or execute them headlessly in your terminal and CI pipelines, including CSV/TSV dataset passes and JUnit/HTML reports:
+You can list a project's scenarios and run them in a terminal or a CI pipeline. Runs can loop over a CSV or TSV file and write JUnit and HTML reports.
 
 ```
 apiro scenario list shop
@@ -263,7 +261,7 @@ apiro scenario run shop "Checkout Flow" -e ci --dataset users.csv --junit report
 
 ## Mock rules and local mock server
 
-Inspect, toggle and serve mock rules stored in the project (including rules generated during `import` and `update`):
+These commands work with the mock rules in the project, including the ones created by `import` and `update`:
 
 | Command | What it does |
 |---|---|
@@ -278,7 +276,7 @@ Inspect, toggle and serve mock rules stored in the project (including rules gene
 
 ![Terminal output of apiro mock list and apiro mock show](/images/desktop/cli-mock.png)
 
-Status tags shown in `apiro mock list` indicate rule lifecycle:
+`apiro mock list` tags each rule with its status:
 
 - `generated`: auto-generated from the manifest and up to date
 - `generated, edited`: generated rule customized in Desktop
@@ -304,7 +302,7 @@ apiro mock serve shop --port 9000 -e mock --cors --watch
 
 ## Diagnose project setup
 
-Run `apiro doctor` to check a project for missing `baseUrl`, empty or unset auth secrets, unresolved `${...}` variables, and shadowed mock rules, with ready-to-run fix commands:
+Run `apiro doctor` to check a project for a missing `baseUrl`, empty or unset auth secrets, unresolved `${...}` variables and shadowed mock rules. It prints a command to fix each one.
 
 ```
 apiro doctor shop -e dev
@@ -371,7 +369,7 @@ Scope a variable to a folder:
 apiro var set shop id 5 --folder Orders
 ```
 
-Path parameters such as `${id}` in imported projects are initialized empty on their folder; set them here. If multiple folders share a name, `var set` lists their ids so you can target one unambiguously.
+In imported projects, path parameters such as `${id}` start out empty on their folder. Set them here. If several folders have the same name, `var set` lists their ids so you can pick one.
 
 ### Which value is used
 
@@ -413,7 +411,7 @@ When your application declares security in the SDK, imported requests already re
 | Basic | `username`, `password` |
 | API key | `apiKeyName`, `apiKey` |
 
-You can also add authorization ad hoc or reuse a secret in a JSON body:
+You can also add authorization to a single send, or use a secret inside a JSON body:
 
 ```
 apiro send shop <request-id> -e dev -H "Authorization: Bearer ${token}"
@@ -489,7 +487,7 @@ Most commands also accept a `.apiro.json` file path instead of a registered proj
 
 ## Use in scripts
 
-Response bodies print to `stdout`, while status lines and warnings go to `stderr`, making piping clean.
+Response bodies go to `stdout`. Status lines and warnings go to `stderr`, so they don't end up in your pipes.
 
 | Exit code | Meaning |
 |---|---|
@@ -523,7 +521,7 @@ apiro scenario run shop "Checkout Flow" -e ci --junit reports/junit.xml --html r
 
 ## Where your data is kept
 
-Projects imported through the CLI are stored in `~/.apiro-cli` (override with `APIRO_HOME`). Each project maintains a sibling `.apiro` folder holding secrets and local history.
+Projects imported through the CLI are stored in `~/.apiro-cli` (override with `APIRO_HOME`). Each project has a `.apiro` folder next to it that holds secrets and local history.
 
 > **Secrets are stored as plain text.** Do not commit or share the `.apiro` folder.
 

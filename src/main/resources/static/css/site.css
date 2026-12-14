@@ -1093,7 +1093,53 @@ section {
     outline-offset: 1px;
 }
 
-.docs-nav nav {
+.docs-switch {
+    margin-top: 12px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--surface);
+}
+
+.docs-switch summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 42px;
+    padding: 0 14px;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    list-style: none;
+    cursor: pointer;
+}
+
+.docs-switch summary::-webkit-details-marker {
+    display: none;
+}
+
+.docs-switch summary::after {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-right: 2px solid var(--muted);
+    border-bottom: 2px solid var(--muted);
+    transform: translateY(-2px) rotate(45deg);
+}
+
+.docs-switch[open] summary::after {
+    transform: translateY(2px) rotate(225deg);
+}
+
+.docs-switch summary:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 1px;
+}
+
+.docs-switch nav {
+    padding: 4px 0;
+    border-top: 1px solid var(--border);
+}
+
+.docs-toc {
     margin-top: 16px;
 }
 
@@ -1123,16 +1169,14 @@ section {
     font-weight: 700;
 }
 
-.docs-nav ul ul {
-    margin: 4px 0 14px 12px;
+.docs-toc ul {
     border-left: 1px solid var(--border);
 }
 
-.docs-nav ul ul a {
+.docs-toc a {
     padding: 5px 12px;
     border-left: 0;
     font-size: 0.875rem;
-    font-weight: 400;
 }
 
 .doc {
@@ -1279,7 +1323,13 @@ section {
         position: sticky;
         top: 88px;
         align-self: start;
+        display: flex;
+        flex-direction: column;
         max-height: calc(100vh - 112px);
+    }
+
+    .docs-toc {
+        min-height: 0;
         overflow-y: auto;
     }
 }
@@ -1319,28 +1369,7 @@ section {
 }
 
 @media (max-width: 899px) {
-    .docs-nav nav ul:first-child {
-        display: flex;
-        gap: 8px;
-        overflow-x: auto;
-    }
-
-    .docs-nav nav ul:first-child > li {
-        flex: none;
-    }
-
-    .docs-nav nav ul:first-child > li > a {
-        min-height: 40px;
-        border: 1px solid var(--border);
-        border-radius: 8px;
-    }
-
-    .docs-nav nav ul:first-child > li > a[aria-current="page"] {
-        border-color: var(--accent);
-        background: var(--surface);
-    }
-
-    .docs-nav ul ul {
+    .docs-toc {
         display: none;
     }
 }
