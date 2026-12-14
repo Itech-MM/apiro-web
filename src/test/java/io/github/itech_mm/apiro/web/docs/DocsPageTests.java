@@ -2,6 +2,7 @@ package io.github.itech_mm.apiro.web.docs;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.web.servlet.MockMvc;
@@ -18,6 +19,9 @@ class DocsPageTests {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @Value("${server.servlet.context-path:}")
+    private String contextPath;
 
     @Test
     void docsRedirectsToTheFirstPage() throws Exception {
@@ -45,5 +49,16 @@ class DocsPageTests {
         mockMvc.perform(get("/docs/search").param("q", "zzzzqqqq"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("No results")));
+    }
+
+    @Test
+    void prefixesRenderedDocImagesAndLinksWithConfiguredContextPath() throws Exception {
+        String prefix = contextPath == null ? "" : contextPath.trim().replaceAll("/+$", "");
+        mockMvc.perform(get("/docs/desktop"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("src=\"" + prefix + "/images/desktop/desktop-window.png?v=")));
+        mockMvc.perform(get("/docs/cli"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("href=\"" + prefix + "/docs/desktop\"")));
     }
 }

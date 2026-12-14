@@ -1,11 +1,16 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" data-theme="dark" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head('Apiro: API testing, mocks and scenarios', 'Apiro is a tool for developers to send API requests, mock responses and run multi-step scenarios from a desktop app or the command line.')}"></head>
 <body>
 <header th:replace="~{fragments/layout :: header}"></header>
 <main id="content">
     <section class="hero">
-        <div class="wrap hero-grid">
+        <div class="hero-backdrop" aria-hidden="true">
+            <img class="hero-bg-image" th:src="@{/images/hero-section-bg.png}" fetchpriority="high" decoding="async" alt="">
+            <div class="hero-scrim"></div>
+            <div class="hero-spotlights" data-hero-spotlights></div>
+        </div>
+        <div class="wrap hero-inner">
             <div class="hero-copy">
                 <p class="kicker">The API Orchestration Workbench &middot; v[[${site != null ? site.appVersion() : '1.0.0'}]]</p>
                 <h1>Test, mock, and script your APIs from one file.</h1>
@@ -23,13 +28,6 @@
                     <span>No account required</span>
                 </p>
             </div>
-            <figure class="shot hero-shot">
-                <figcaption class="shot-bar">
-                    <span class="shot-title">Apiro Desktop</span>
-                    <span class="shot-caption">Request editor &middot; Before send / After response &middot; Inspector</span>
-                </figcaption>
-                <img th:src="@{/images/desktop/home-main-window.png}" width="1279" height="673" fetchpriority="high" decoding="async" alt="Apiro Desktop main window with request tree, active editor, Before send / After response toolbar, and response panel">
-            </figure>
         </div>
     </section>
 
@@ -81,6 +79,7 @@
     </section>
 
     <section class="band" id="workbench">
+        <span id="workspace" class="anchor-target" aria-hidden="true"></span>
         <span id="features" class="anchor-target" aria-hidden="true"></span>
         <span id="workflows" class="anchor-target" aria-hidden="true"></span>
         <span id="mocks" class="anchor-target" aria-hidden="true"></span>
@@ -90,26 +89,46 @@
                     <p class="kicker">Core workbench</p>
                     <h2>Built for the full local API loop</h2>
                 </div>
-                <p class="section-sub">Switch between import sync, scenario orchestration, and HTTP mocking—every tool operates on the same workspace model.</p>
+                <p class="section-sub">Switch between the request editor, import sync, scenario orchestration, and HTTP mocking—every tool operates on the same workspace model.</p>
             </div>
 
             <div class="workbench-tabs" role="tablist" aria-label="Workbench capabilities" data-tabs="workbench">
-                <button type="button" class="workbench-tab" role="tab" id="wb-tab-features" aria-selected="true" aria-controls="wb-panel-features" data-tab="features">
-                    <span class="wb-tab-title">01. Manifest &amp; spec sync</span>
+                <button type="button" class="workbench-tab" role="tab" id="wb-tab-workspace" aria-selected="true" aria-controls="wb-panel-workspace" data-tab="workspace">
+                    <span class="wb-tab-title">01. Workspace &amp; editor</span>
+                    <span class="wb-tab-desc">Request tree, hooks &amp; JSON inspector</span>
+                </button>
+                <button type="button" class="workbench-tab" role="tab" id="wb-tab-features" aria-selected="false" aria-controls="wb-panel-features" data-tab="features" tabindex="-1">
+                    <span class="wb-tab-title">02. Manifest &amp; spec sync</span>
                     <span class="wb-tab-desc">Spring Boot / MVC, OpenAPI 3.x &amp; Postman</span>
                 </button>
                 <button type="button" class="workbench-tab" role="tab" id="wb-tab-workflows" aria-selected="false" aria-controls="wb-panel-workflows" data-tab="workflows" tabindex="-1">
-                    <span class="wb-tab-title">02. Scenario orchestration</span>
+                    <span class="wb-tab-title">03. Scenario orchestration</span>
                     <span class="wb-tab-desc">Chained flows, CSV datasets &amp; branching</span>
                 </button>
                 <button type="button" class="workbench-tab" role="tab" id="wb-tab-mocks" aria-selected="false" aria-controls="wb-panel-mocks" data-tab="mocks" tabindex="-1">
-                    <span class="wb-tab-title">03. HTTP mock server</span>
+                    <span class="wb-tab-title">04. HTTP mock server</span>
                     <span class="wb-tab-desc">Priority matching, profiles &amp; drift alerts</span>
                 </button>
             </div>
 
             <div class="workbench-stage">
-                <div class="workbench-panel" role="tabpanel" id="wb-panel-features" aria-labelledby="wb-tab-features" data-panel="features">
+                <div class="workbench-panel" role="tabpanel" id="wb-panel-workspace" aria-labelledby="wb-tab-workspace" data-panel="workspace">
+                    <div class="panel-copy">
+                        <h3>Inspect requests, hooks, and responses in one fast native window</h3>
+                        <p>Browse folders, edit headers and bodies with live <code>${var}</code> previews, run Before send / After response hooks, and compare runs in the JSON tree or side-by-side diff—all backed by your local <code>.apiro.json</code> file.</p>
+                        <ul class="checks">
+                            <li>Request tree with environment selector, secrets isolation, and command palette</li>
+                            <li><strong>JSON Tree &amp; Diff</strong> inspector with baseline pinning and run history</li>
+                            <li>Switch seamlessly between Top/Bottom and Side-by-Side split layouts</li>
+                        </ul>
+                        <a class="text-link" th:href="@{/docs/desktop}">Read desktop workspace docs &rarr;</a>
+                    </div>
+                    <figure class="shot">
+                        <img th:src="@{/images/desktop/home-main-window.png}" width="1279" height="673" loading="lazy" decoding="async" alt="Apiro Desktop main window with request tree, active editor, Before send / After response toolbar, and response panel">
+                    </figure>
+                </div>
+
+                <div class="workbench-panel" role="tabpanel" id="wb-panel-features" aria-labelledby="wb-tab-features" data-panel="features" hidden>
                     <div class="panel-copy">
                         <h3>Import from Spring Boot, Spring MVC, OpenAPI or Postman</h3>
                         <p>Point Apiro at a running Spring Boot or Spring MVC app—or load an OpenAPI 3.x, Swagger 2.0, or Postman v2.x file. It builds folders, validation hints, authorization headers, starter scenarios, and mock cases, or you can paste any cURL command.</p>
@@ -177,39 +196,39 @@
                 <div class="cli-terminal-bar">
                     <span class="shot-title">apiro cli</span>
                     <div class="cli-tabs" role="tablist" aria-label="CLI examples" data-tabs="cli">
-                        <button type="button" class="cli-tab" role="tab" aria-selected="true" data-tab="send">Send &amp; CI</button>
-                        <button type="button" class="cli-tab" role="tab" aria-selected="false" data-tab="mock" tabindex="-1">Mock serve</button>
+                        <button type="button" class="cli-tab" role="tab" aria-selected="true" data-tab="send">Send</button>
+                        <button type="button" class="cli-tab" role="tab" aria-selected="false" data-tab="ci" tabindex="-1">CI</button>
+                        <button type="button" class="cli-tab" role="tab" aria-selected="false" data-tab="list" tabindex="-1">List</button>
+                        <button type="button" class="cli-tab" role="tab" aria-selected="false" data-tab="mock" tabindex="-1">Mock</button>
                         <button type="button" class="cli-tab" role="tab" aria-selected="false" data-tab="doctor" tabindex="-1">Doctor</button>
                     </div>
                 </div>
                 <div class="cli-pane" data-panel="send">
-                    <pre><code class="language-terminal">$ apiro list shop
-Project: shop (file version 5)
-
-Environments
-  dev
-  mock
-
-Scenarios
-  Checkout Flow (3 steps)
-
-Requests
-  3f0c9a52  POST  Auth / login
-  a84e21c7  GET   Orders / getOrder
-
-$ apiro send shop a84e21c7 -e dev --pretty
+                    <pre><code class="language-terminal">$ apiro send shop a84e21c7 -e dev --pretty
 HTTP 200 OK (42 ms, 118 B)
 {
   "id": "ord_1042",
   "status": "CONFIRMED",
   "total": 49.90
-}
-
-$ apiro scenario run shop "Checkout Flow" -e ci --junit reports/junit.xml --fail
-[PASSED] 1. Auth / login  200  38 ms
-[PASSED] 2. Orders / create  201  51 ms
-[PASSED] 3. Orders / getOrder  200  29 ms
+}</code></pre>
+                </div>
+                <div class="cli-pane" data-panel="ci" hidden>
+                    <pre><code class="language-terminal">$ apiro scenario run shop "Checkout Flow" -e ci --junit reports/junit.xml --fail
+Running scenario: Checkout Flow (environment: ci)
+[PASSED] 1. Auth / login      200  38 ms
+[PASSED] 2. Orders / create   201  51 ms
+[PASSED] 3. Orders / getOrder 200  29 ms
 Scenario passed in 118 ms: 3 passed, 0 failed, 0 skipped</code></pre>
+                </div>
+                <div class="cli-pane" data-panel="list" hidden>
+                    <pre><code class="language-terminal">$ apiro list shop
+Project: shop (file version 5)
+Environments: dev, mock
+Scenarios:    Checkout Flow (3 steps)
+
+Requests
+  3f0c9a52  POST  Auth / login
+  a84e21c7  GET   Orders / getOrder</code></pre>
                 </div>
                 <div class="cli-pane" data-panel="mock" hidden>
                     <pre><code class="language-terminal">$ apiro mock serve shop --port 4010 --watch --cors

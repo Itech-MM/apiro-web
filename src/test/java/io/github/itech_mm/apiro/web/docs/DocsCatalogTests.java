@@ -84,4 +84,24 @@ class DocsCatalogTests {
         assertThat(cli).contains("href=\"https://github.com/flexitech-mm/apiro/releases/download/v1.0.0/apiro-cli-1.0.0-linux-amd64.tar.gz\" download=\"\"");
         assertThat(cli).doesNotContain("apiro-cli-1.0.0-linux-amd64.tar.gz\" target=\"_blank\"");
     }
+
+    @Test
+    void prefixesDocImagesAndInternalLinksWithContextPath() {
+        DocsProperties props = new DocsProperties(List.of("apiro-desktop", "apiro-cli", "apiro-sdk"));
+
+        DocsCatalog prefixed = new DocsCatalog(props, "/apiro/");
+        assertThat(prefixed.find("desktop").orElseThrow().html())
+                .contains("src=\"/apiro/images/desktop/desktop-window.png?v=")
+                .contains("src=\"/apiro/images/desktop/desktop-mocks.png?v=");
+        assertThat(prefixed.find("cli").orElseThrow().html())
+                .contains("href=\"/apiro/docs/desktop\"")
+                .contains("href=\"/apiro/docs/sdk\"");
+
+        DocsCatalog root = new DocsCatalog(props, "/");
+        assertThat(root.find("desktop").orElseThrow().html())
+                .contains("src=\"/images/desktop/desktop-window.png?v=")
+                .doesNotContain("src=\"//images/");
+        assertThat(root.find("cli").orElseThrow().html())
+                .contains("href=\"/docs/desktop\"");
+    }
 }

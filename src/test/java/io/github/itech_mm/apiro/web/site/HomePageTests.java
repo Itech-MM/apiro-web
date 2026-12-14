@@ -30,11 +30,15 @@ class HomePageTests {
                 .andExpect(view().name("home"))
                 .andExpect(content().string(containsString("apiro-spring-boot-starter")))
                 .andExpect(content().string(containsString("&lt;version&gt;" + site.sdkVersion() + "&lt;/version&gt;")))
+                .andExpect(content().string(containsString("data-theme=\"dark\"")))
+                .andExpect(content().string(containsString("hero-section-bg.png")))
+                .andExpect(content().string(containsString("hero-spotlights")))
                 .andExpect(content().string(containsString("home-main-window.png")))
                 .andExpect(content().string(containsString("home-import.png")))
                 .andExpect(content().string(containsString("home-scenario.png")))
                 .andExpect(content().string(containsString("home-mocks.png")))
                 .andExpect(content().string(containsString("workbench-tabs")))
+                .andExpect(content().string(containsString("wb-tab-workspace")))
                 .andExpect(content().string(containsString("wb-tab-features")))
                 .andExpect(content().string(containsString("wb-tab-workflows")))
                 .andExpect(content().string(containsString("wb-tab-mocks")))
@@ -42,6 +46,8 @@ class HomePageTests {
                 .andExpect(content().string(containsString("cli-tabs")))
                 .andExpect(content().string(containsString("community-sdks")))
                 .andExpect(content().string(containsString("https://github.com/Itech-MM/apiro-sdk/blob/main/docs/building-an-sdk.md")))
+                .andExpect(content().string(containsString("https://github.com/itech-framework/core")))
+                .andExpect(content().string(containsString("F3 Framework")))
                 .andExpect(content().string(not(containsString("shot-placeholder"))));
     }
 

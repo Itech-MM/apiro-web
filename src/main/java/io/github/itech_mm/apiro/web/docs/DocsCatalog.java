@@ -35,6 +35,8 @@ import org.commonmark.node.Text;
 import org.commonmark.parser.Parser;
 import org.commonmark.renderer.html.HtmlRenderer;
 import org.commonmark.renderer.text.TextContentRenderer;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
 
@@ -57,10 +59,18 @@ public class DocsCatalog {
     private final List<DocPage> pages;
 
     public DocsCatalog(DocsProperties properties) {
+        this(properties, "");
+    }
+
+    @Autowired
+    public DocsCatalog(DocsProperties properties, @Value("${server.servlet.context-path:}") String contextPath) {
+        String normalizedContextPath = normalizeContextPath(contextPath);
         List<Extension> extensions = List.of(TablesExtension.create());
         Parser parser = Parser.builder().extensions(extensions).build();
         TextContentRenderer text = TextContentRenderer.builder().extensions(extensions).build();
-        this.pages = properties.pages().stream().map(name -> load(name, parser, text, extensions)).toList();
+        this.pages = properties.pages().stream()
+                .map(name -> load(name, parser, text, extensions, normalizedContextPath))
+                .toList();
     }
 
     public List<DocPage> pages() {
@@ -132,7 +142,8 @@ public class DocsCatalog {
         return (start > 0 ? "…" : "") + text.substring(start, end) + (end < text.length() ? "…" : "");
     }
 
-    private static DocPage load(String name, Parser parser, TextContentRenderer text, List<Extension> extensions) {
+    private static DocPage load(String name, Parser parser, TextContentRenderer text, List<Extension> extensions,
+            String contextPath) {
         String raw;
         try {
             raw = new ClassPathResource("docs/" + name + ".md").getContentAsString(StandardCharsets.UTF_8);
@@ -186,9 +197,9 @@ public class DocsCatalog {
                             attributes.put("id", id);
                         }
                     } else if (node instanceof Image) {
-                        decorate(attributes);
+                        decorate(attributes, contextPath);
                     } else if (node instanceof Link) {
-                        decorateLink(attributes);
+                        decorateLink(attributes, contextPath);
                     }
                 })
                 .build();
@@ -198,15 +209,19 @@ public class DocsCatalog {
                 List.copyOf(headings), List.copyOf(sections));
     }
 
-    private static void decorateLink(Map<String, String> attributes) {
+    private static void decorateLink(Map<String, String> attributes, String contextPath) {
         String href = attributes.get("href");
         if (href == null || href.isBlank()) {
             return;
         }
         Matcher matcher = LOCAL_LINK.matcher(href);
         if (matcher.matches()) {
-            attributes.put("href", "/docs/" + slug(matcher.group(1))
-                    + (matcher.group(2) == null ? "" : matcher.group(2)));
+            attributes.put("href", withContextPath(contextPath, "/docs/" + slug(matcher.group(1))
+                    + (matcher.group(2) == null ? "" : matcher.group(2))));
+            return;
+        }
+        if (href.startsWith("/") && !href.startsWith("//")) {
+            attributes.put("href", withContextPath(contextPath, href));
             return;
         }
         String lower = href.toLowerCase(Locale.ROOT);
@@ -232,11 +247,17 @@ public class DocsCatalog {
                 || lowerHref.endsWith(".zip");
     }
 
-    private static void decorate(Map<String, String> attributes) {
+    private static void decorate(Map<String, String> attributes, String contextPath) {
         attributes.put("loading", "lazy");
         attributes.put("decoding", "async");
         String src = attributes.get("src");
-        if (src == null || !src.startsWith("/images/") || src.contains("..")) {
+        if (src == null || src.contains("..")) {
+            return;
+        }
+        if (!src.startsWith("/images/")) {
+            if (src.startsWith("/") && !src.startsWith("//")) {
+                attributes.put("src", withContextPath(contextPath, src));
+            }
             return;
         }
         ClassPathResource resource = new ClassPathResource("static" + src);
@@ -260,10 +281,37 @@ public class DocsCatalog {
                 }
             }
             byte[] digest = MessageDigest.getInstance("SHA-256").digest(bytes);
-            attributes.put("src", src + "?v=" + HexFormat.of().formatHex(digest, 0, 5));
+            attributes.put("src", withContextPath(contextPath, src + "?v=" + HexFormat.of().formatHex(digest, 0, 5)));
         } catch (IOException | NoSuchAlgorithmException e) {
-            attributes.put("src", src);
+            attributes.put("src", withContextPath(contextPath, src));
         }
+    }
+
+    private static String normalizeContextPath(String contextPath) {
+        if (contextPath == null) {
+            return "";
+        }
+        String trimmed = contextPath.trim();
+        if (trimmed.isEmpty() || "/".equals(trimmed)) {
+            return "";
+        }
+        while (trimmed.endsWith("/")) {
+            trimmed = trimmed.substring(0, trimmed.length() - 1);
+        }
+        if (trimmed.isEmpty()) {
+            return "";
+        }
+        return trimmed.startsWith("/") ? trimmed : "/" + trimmed;
+    }
+
+    private static String withContextPath(String contextPath, String path) {
+        if (contextPath.isEmpty()) {
+            return path;
+        }
+        if (path.equals(contextPath) || path.startsWith(contextPath + "/")) {
+            return path;
+        }
+        return contextPath + path;
     }
 
     private static String replaceMissingImagePlaceholders(String html) {

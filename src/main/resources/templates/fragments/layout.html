@@ -3,7 +3,7 @@
 <head th:fragment="head(title, description)">
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="color-scheme" content="light dark">
+    <meta name="color-scheme" content="dark light">
     <title th:text="${title}">Apiro</title>
     <meta name="description" th:content="${description}">
     <meta property="og:type" content="website">
@@ -17,12 +17,14 @@
     <link rel="stylesheet" th:href="@{/css/site.css}">
     <script>
         (function () {
+            var theme = 'dark';
             try {
                 var saved = localStorage.getItem('apiro-theme');
                 if (saved === 'light' || saved === 'dark') {
-                    document.documentElement.setAttribute('data-theme', saved);
+                    theme = saved;
                 }
             } catch (e) {}
+            document.documentElement.setAttribute('data-theme', theme);
         })();
     </script>
     <script defer th:src="@{/js/site.js}"></script>
@@ -59,7 +61,7 @@
 
 <footer class="site-footer" th:fragment="footer">
     <div class="wrap footer-bar">
-        <span class="footer-copy">Apiro v[[${site != null ? site.appVersion() : '1.0.0'}]] &middot; The API Orchestration Workbench &middot; Apache 2.0 SDK</span>
+        <span class="footer-copy">Apiro v[[${site != null ? site.appVersion() : '1.0.0'}]] &middot; The API Orchestration Workbench &middot; Apache 2.0 SDK &middot; Powered by <a href="https://github.com/itech-framework/core" target="_blank" rel="noopener noreferrer">F3 Framework</a></span>
         <nav aria-label="Footer">
             <a th:href="@{/docs/desktop}">Desktop</a>
             <a th:href="@{/docs/cli}">CLI</a>

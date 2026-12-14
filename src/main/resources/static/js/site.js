@@ -3,7 +3,7 @@
     var toggle = document.getElementById('theme-toggle');
 
     function currentTheme() {
-        return root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+        return root.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
     }
 
     function syncToggleLabel() {
@@ -83,7 +83,7 @@
             return;
         }
         var hash = window.location.hash.replace('#', '');
-        if (hash === 'features' || hash === 'workflows' || hash === 'mocks') {
+        if (hash === 'workspace' || hash === 'features' || hash === 'workflows' || hash === 'mocks') {
             activateWorkbench(hash, false);
         }
     }
@@ -259,4 +259,128 @@
             }
         } catch (e) {}
     });
+
+    (function initHeroSpotlights() {
+        var container = document.querySelector('[data-hero-spotlights]');
+        if (!container) {
+            return;
+        }
+        var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var palette = [
+            'radial-gradient(circle, rgba(255, 255, 255, 0.98) 0%, rgba(186, 230, 253, 0.72) 24%, rgba(125, 211, 252, 0.18) 52%, rgba(56, 189, 248, 0) 76%)',
+            'radial-gradient(circle, rgba(255, 255, 255, 0.96) 0%, rgba(224, 231, 255, 0.68) 24%, rgba(165, 180, 252, 0.16) 52%, rgba(129, 140, 248, 0) 76%)',
+            'radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, rgba(204, 251, 241, 0.64) 24%, rgba(94, 234, 212, 0.15) 52%, rgba(16, 185, 129, 0) 76%)',
+            'radial-gradient(circle, rgba(255, 255, 255, 0.96) 0%, rgba(219, 234, 254, 0.68) 24%, rgba(147, 197, 253, 0.16) 52%, rgba(59, 130, 246, 0) 76%)'
+        ];
+        var specs = [
+            { size: 6,  x: 0.08, y: 0.18, minOp: 0.22, maxOp: 0.64 },
+            { size: 8,  x: 0.16, y: 0.34, minOp: 0.26, maxOp: 0.70 },
+            { size: 5,  x: 0.24, y: 0.14, minOp: 0.22, maxOp: 0.62 },
+            { size: 10, x: 0.34, y: 0.22, minOp: 0.30, maxOp: 0.78 },
+            { size: 6,  x: 0.44, y: 0.12, minOp: 0.24, maxOp: 0.66 },
+            { size: 7,  x: 0.52, y: 0.28, minOp: 0.28, maxOp: 0.74 },
+            { size: 9,  x: 0.62, y: 0.16, minOp: 0.30, maxOp: 0.80 },
+            { size: 5,  x: 0.70, y: 0.30, minOp: 0.26, maxOp: 0.72 },
+            { size: 11, x: 0.78, y: 0.18, minOp: 0.34, maxOp: 0.86 },
+            { size: 6,  x: 0.86, y: 0.26, minOp: 0.28, maxOp: 0.74 },
+            { size: 8,  x: 0.92, y: 0.42, minOp: 0.28, maxOp: 0.76 },
+            { size: 5,  x: 0.82, y: 0.52, minOp: 0.26, maxOp: 0.72 },
+            { size: 9,  x: 0.72, y: 0.46, minOp: 0.30, maxOp: 0.80 },
+            { size: 7,  x: 0.60, y: 0.58, minOp: 0.26, maxOp: 0.74 },
+            { size: 6,  x: 0.50, y: 0.72, minOp: 0.24, maxOp: 0.66 },
+            { size: 8,  x: 0.38, y: 0.84, minOp: 0.22, maxOp: 0.64 },
+            { size: 5,  x: 0.28, y: 0.68, minOp: 0.20, maxOp: 0.58 },
+            { size: 7,  x: 0.18, y: 0.80, minOp: 0.22, maxOp: 0.62 },
+            { size: 5,  x: 0.10, y: 0.56, minOp: 0.20, maxOp: 0.56 },
+            { size: 9,  x: 0.66, y: 0.78, minOp: 0.28, maxOp: 0.76 }
+        ];
+
+        function rand(min, max) {
+            return min + Math.random() * (max - min);
+        }
+
+        function place(spot, xRatio, yRatio, scale, opacity) {
+            var width = container.clientWidth || 1200;
+            var height = container.clientHeight || 520;
+            var half = spot.size / 2;
+            var px = Math.max(half, Math.min(width - half, xRatio * width)) - half;
+            var py = Math.max(half, Math.min(height - half, yRatio * height)) - half;
+            spot.el.style.transform = 'translate3d(' + px.toFixed(1) + 'px, ' + py.toFixed(1) + 'px, 0) scale(' + scale.toFixed(2) + ')';
+            spot.el.style.opacity = opacity.toFixed(2);
+        }
+
+        var spots = specs.map(function (spec, index) {
+            var el = document.createElement('span');
+            el.className = 'hero-spotlight';
+            el.style.width = spec.size + 'px';
+            el.style.height = spec.size + 'px';
+            el.style.background = palette[index % palette.length];
+            container.appendChild(el);
+            var spot = {
+                el: el,
+                size: spec.size,
+                x: spec.x,
+                y: spec.y,
+                minOp: spec.minOp,
+                maxOp: spec.maxOp,
+                timer: null
+            };
+            place(spot, spot.x, spot.y, 1, (spot.minOp + spot.maxOp) / 2);
+            return spot;
+        });
+
+        if (reducedMotion) {
+            return;
+        }
+
+        function step(spot) {
+            if (document.hidden) {
+                return;
+            }
+            var durationMs = Math.round(rand(7600, 13600));
+            var nextX = Math.max(0.06, Math.min(0.94, spot.x + rand(-0.16, 0.16)));
+            var nextY = Math.max(0.08, Math.min(0.90, spot.y + rand(-0.18, 0.18)));
+            var nextScale = rand(0.74, 1.24);
+            var nextOpacity = rand(spot.minOp, spot.maxOp);
+
+            spot.x = nextX;
+            spot.y = nextY;
+            spot.el.style.transition = 'transform ' + durationMs + 'ms cubic-bezier(0.37, 0, 0.63, 1), opacity ' + Math.round(durationMs * 0.7) + 'ms ease-in-out';
+            place(spot, nextX, nextY, nextScale, nextOpacity);
+
+            spot.timer = window.setTimeout(function () {
+                step(spot);
+            }, durationMs + Math.round(rand(300, 1400)));
+        }
+
+        function startAll() {
+            spots.forEach(function (spot) {
+                if (spot.timer) {
+                    window.clearTimeout(spot.timer);
+                }
+                spot.timer = window.setTimeout(function () {
+                    step(spot);
+                }, Math.round(rand(200, 1800)));
+            });
+        }
+
+        function stopAll() {
+            spots.forEach(function (spot) {
+                if (spot.timer) {
+                    window.clearTimeout(spot.timer);
+                    spot.timer = null;
+                }
+            });
+        }
+
+        startAll();
+
+        document.addEventListener('visibilitychange', function () {
+            if (document.hidden) {
+                stopAll();
+            } else {
+                startAll();
+            }
+        });
+    })();
 })();
