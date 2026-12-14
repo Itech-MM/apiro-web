@@ -43,11 +43,21 @@ class DocsCatalogTests {
     }
 
     @Test
-    void rendersPlaceholdersForMissingScreenshotsWithImageNames() {
+    void rendersDesktopScreenshotsAndCliTerminalCodeBlocksWithoutPlaceholders() {
         String desktop = catalog.find("desktop").orElseThrow().html();
-        assertThat(desktop).contains("shot-placeholder").contains("/images/desktop/desktop-mocks.png");
+        assertThat(desktop)
+                .doesNotContain("shot-placeholder")
+                .contains("/images/desktop/desktop-mocks.png")
+                .contains("/images/desktop/desktop-window.png")
+                .contains("width=\"1279\"");
         String cli = catalog.find("cli").orElseThrow().html();
-        assertThat(cli).contains("shot-placeholder").contains("/images/desktop/cli-mock.png");
+        assertThat(cli)
+                .doesNotContain("shot-placeholder")
+                .doesNotContain("/images/desktop/")
+                .contains("language-terminal")
+                .contains("apiro scenario run")
+                .contains("apiro mock list")
+                .contains("apiro doctor shop");
     }
 
     @Test

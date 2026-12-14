@@ -5,89 +5,297 @@
 <header th:replace="~{fragments/layout :: header}"></header>
 <main id="content">
     <section class="hero">
-        <div class="wrap">
-            <div class="hero-copy" data-enter>
-                <p class="eyebrow" style="--i: 0">Open-source API workbench &middot; v[[${site != null ? site.appVersion() : '1.0.0'}]] &middot; Windows, macOS &amp; Linux</p>
-                <h1 style="--i: 1"><span>Test, mock and script</span> <span class="grad">your APIs</span></h1>
-                <p class="lead" style="--i: 2">Apiro sends requests, serves local HTTP mocks and runs multi-step scenarios on your machine or in CI. It warns you when a response no longer matches its declared schema, and it works with <code>.apiro.json</code>, Postman v2.1 and OpenAPI 3.0 files.</p>
-                <p class="actions" style="--i: 3">
+        <div class="wrap hero-grid">
+            <div class="hero-copy">
+                <p class="kicker">The API Orchestration Workbench &middot; v[[${site != null ? site.appVersion() : '1.0.0'}]]</p>
+                <h1>Test, mock, and script your APIs from one file.</h1>
+                <p class="lead">Send requests, serve local HTTP mocks, and run multi-step scenarios on your machine or in CI. Apiro reads <code>.apiro.json</code>, Postman v2.1, and OpenAPI 3.0—and flags schema drift before it reaches production.</p>
+                <div class="actions">
                     <a class="button" href="#download">Download v[[${site != null ? site.appVersion() : '1.0.0'}]]</a>
-                    <a class="button secondary" href="#setup">Set up SDK</a>
                     <a class="button secondary" th:href="@{/docs}">Read the docs</a>
+                    <a class="text-link" href="#setup">Spring SDK setup &rarr;</a>
+                </div>
+                <p class="hero-meta">
+                    <span>Windows, macOS &amp; Linux</span>
+                    <span aria-hidden="true">&middot;</span>
+                    <span>Desktop + Portable CLI</span>
+                    <span aria-hidden="true">&middot;</span>
+                    <span>No account required</span>
                 </p>
             </div>
+            <figure class="shot hero-shot">
+                <figcaption class="shot-bar">
+                    <span class="shot-title">Apiro Desktop</span>
+                    <span class="shot-caption">Request editor &middot; Before send / After response &middot; Inspector</span>
+                </figcaption>
+                <img th:src="@{/images/desktop/home-main-window.png}" width="1279" height="673" fetchpriority="high" decoding="async" alt="Apiro Desktop main window with request tree, active editor, Before send / After response toolbar, and response panel">
+            </figure>
+        </div>
+    </section>
 
-            <!-- Screenshot placeholder: replace with  -->
-            <figure class="shot shot-placeholder hero-shot" tabindex="0">
-                <div class="shot-placeholder-bar">
-                    <span class="shot-dots" aria-hidden="true"><span></span><span></span><span></span></span>
-                    <code class="shot-filename">static/images/desktop/home-main-window.png</code>
-                    <span class="shot-size">1280 &times; 720 &middot; 16:9</span>
+    <section class="pillars-section">
+        <div class="wrap">
+            <div class="section-row">
+                <div>
+                    <p class="kicker">Architecture</p>
+                    <h2>One project file, three ways in</h2>
                 </div>
-                <div class="shot-placeholder-stage wireframe-desktop" aria-label="Screenshot placeholder for home-main-window.png">
-                    <div class="wf-sidebar" aria-hidden="true">
-                        <span class="wf-line short"></span>
-                        <span class="wf-line"></span>
-                        <span class="wf-line"></span>
-                        <span class="wf-line mid"></span>
-                        <span class="wf-line"></span>
-                    </div>
-                    <div class="wf-main">
-                        <div class="shot-placeholder-center">
-                            <svg viewBox="0 0 24 24" aria-hidden="true">
-                                <rect x="3" y="5" width="18" height="14" rx="2"/>
-                                <circle cx="8.5" cy="10" r="1.5"/>
-                                <path d="M21 16l-5-5-4 4-2-2-7 6"/>
-                            </svg>
-                            <strong class="shot-placeholder-title">Hero Screenshot &mdash; home-main-window.png</strong>
-                            <p class="shot-placeholder-caption">Capture Apiro Desktop with the request tree on the left, the active request tab with Before send / After response actions in the center, and the formatted response panel below.</p>
+                <p class="section-sub">Requests, environments, scenarios, and mock rules live in one readable <code>.apiro.json</code> file shared across Desktop, CLI, and your Spring codebase.</p>
+            </div>
+            <ol class="pillars-grid">
+                <li>
+                    <a class="pillar" th:href="@{/docs/desktop}">
+                        <div class="pillar-head">
+                            <span class="pillar-num">01</span>
+                            <span class="pillar-tag">JavaFX App</span>
                         </div>
+                        <h3>Apiro Desktop</h3>
+                        <p>Inspect JSON responses, diff runs, serve mocks, and design scenarios as lists or visual diagrams.</p>
+                        <span class="pillar-cta">Desktop guide &rarr;</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="pillar" th:href="@{/docs/cli}">
+                        <div class="pillar-head">
+                            <span class="pillar-num">02</span>
+                            <span class="pillar-tag">Terminal &amp; CI</span>
+                        </div>
+                        <h3>Apiro CLI</h3>
+                        <p>Execute scenarios with JUnit and HTML reports, run live-reloading mocks, diagnose config with <code>doctor</code>, and export cURL.</p>
+                        <span class="pillar-cta">CLI guide &rarr;</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="pillar" th:href="@{/docs/sdk}">
+                        <div class="pillar-head">
+                            <span class="pillar-num">03</span>
+                            <span class="pillar-tag">Spring Boot &amp; MVC</span>
+                        </div>
+                        <h3>Apiro SDK</h3>
+                        <p>Generates your collection manifest directly from Spring Boot and Spring MVC apps, including validation rules and security annotations.</p>
+                        <span class="pillar-cta">SDK guide &rarr;</span>
+                    </a>
+                </li>
+            </ol>
+        </div>
+    </section>
+
+    <section class="band" id="workbench">
+        <span id="features" class="anchor-target" aria-hidden="true"></span>
+        <span id="workflows" class="anchor-target" aria-hidden="true"></span>
+        <span id="mocks" class="anchor-target" aria-hidden="true"></span>
+        <div class="wrap">
+            <div class="section-row">
+                <div>
+                    <p class="kicker">Core workbench</p>
+                    <h2>Built for the full local API loop</h2>
+                </div>
+                <p class="section-sub">Switch between import sync, scenario orchestration, and HTTP mocking—every tool operates on the same workspace model.</p>
+            </div>
+
+            <div class="workbench-tabs" role="tablist" aria-label="Workbench capabilities" data-tabs="workbench">
+                <button type="button" class="workbench-tab" role="tab" id="wb-tab-features" aria-selected="true" aria-controls="wb-panel-features" data-tab="features">
+                    <span class="wb-tab-title">01. Manifest &amp; spec sync</span>
+                    <span class="wb-tab-desc">Spring Boot / MVC, OpenAPI 3.x &amp; Postman</span>
+                </button>
+                <button type="button" class="workbench-tab" role="tab" id="wb-tab-workflows" aria-selected="false" aria-controls="wb-panel-workflows" data-tab="workflows" tabindex="-1">
+                    <span class="wb-tab-title">02. Scenario orchestration</span>
+                    <span class="wb-tab-desc">Chained flows, CSV datasets &amp; branching</span>
+                </button>
+                <button type="button" class="workbench-tab" role="tab" id="wb-tab-mocks" aria-selected="false" aria-controls="wb-panel-mocks" data-tab="mocks" tabindex="-1">
+                    <span class="wb-tab-title">03. HTTP mock server</span>
+                    <span class="wb-tab-desc">Priority matching, profiles &amp; drift alerts</span>
+                </button>
+            </div>
+
+            <div class="workbench-stage">
+                <div class="workbench-panel" role="tabpanel" id="wb-panel-features" aria-labelledby="wb-tab-features" data-panel="features">
+                    <div class="panel-copy">
+                        <h3>Import from Spring Boot, Spring MVC, OpenAPI or Postman</h3>
+                        <p>Point Apiro at a running Spring Boot or Spring MVC app—or load an OpenAPI 3.x, Swagger 2.0, or Postman v2.x file. It builds folders, validation hints, authorization headers, starter scenarios, and mock cases, or you can paste any cURL command.</p>
+                        <ul class="checks">
+                            <li>Requests built from Spring Boot &amp; Spring MVC routes and Bean Validation rules</li>
+                            <li><strong>Contract OK / Drift</strong> checks against declared response schemas</li>
+                            <li><strong>Project Doctor</strong> flags missing <code>baseUrl</code>, unset secrets, and unresolved variables</li>
+                        </ul>
+                        <a class="text-link" th:href="@{/docs/desktop#import}">Read import &amp; sync docs &rarr;</a>
                     </div>
+                    <figure class="shot">
+                        <img th:src="@{/images/desktop/home-import.png}" width="1279" height="673" loading="lazy" decoding="async" alt="Manifest review step showing endpoints and generated mock case counts">
+                    </figure>
+                </div>
+
+                <div class="workbench-panel" role="tabpanel" id="wb-panel-workflows" aria-labelledby="wb-tab-workflows" data-panel="workflows" hidden>
+                    <div class="panel-copy">
+                        <h3>Chain requests into repeatable scenarios</h3>
+                        <p>Pass tokens and IDs between requests and edit multi-step flows as an ordered list or a connected diagram. Start from History or suggested flows, then execute across CSV or TSV datasets.</p>
+                        <ul class="checks">
+                            <li>Scenarios built from History carry forward tokens and IDs automatically</li>
+                            <li>Conditional branching with <code>all</code>, <code>any</code>, or <code>else</code> rules</li>
+                            <li>Bind <code>${columnName}</code> dataset variables with JUnit and HTML CI reports</li>
+                        </ul>
+                        <a class="text-link" th:href="@{/docs/desktop#scenarios}">Read scenario docs &rarr;</a>
+                    </div>
+                    <figure class="shot">
+                        <img th:src="@{/images/desktop/home-scenario.png}" width="1279" height="673" loading="lazy" decoding="async" alt="Scenario in diagram view with connected steps and conditional branches">
+                    </figure>
+                </div>
+
+                <div class="workbench-panel" role="tabpanel" id="wb-panel-mocks" aria-labelledby="wb-tab-mocks" data-panel="mocks" hidden>
+                    <div class="panel-copy">
+                        <h3>Mock responses in-app or over local HTTP</h3>
+                        <p>Switch to a Mock environment inside Apiro, or start the HTTP mock server for external clients. Rules evaluate by priority then specificity, seeded from your manifest responses.</p>
+                        <ul class="checks">
+                            <li>Multiple cases per endpoint, selectable via <code>X-Mock-Case</code></li>
+                            <li><strong>Test match</strong>, live request logs, and <code>SHADOWED</code> rule detection</li>
+                            <li>Re-import flags rules marked <code>OUT OF DATE</code> or <code>ENDPOINT REMOVED</code></li>
+                        </ul>
+                        <a class="text-link" th:href="@{/docs/desktop#mocks}">Read mock server docs &rarr;</a>
+                    </div>
+                    <figure class="shot">
+                        <img th:src="@{/images/desktop/home-mocks.png}" width="1276" height="672" loading="lazy" decoding="async" alt="Mocks page with grouped endpoints, case tabs, Mock profile, and Test match">
+                    </figure>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="cli">
+        <div class="wrap split">
+            <div>
+                <p class="kicker">Command line &amp; CI</p>
+                <h2>Scriptable workflows from terminal or pipeline</h2>
+                <p>The CLI opens the exact same <code>.apiro.json</code> files as Desktop—sending requests, running dataset scenarios, serving hot-reloading mocks, and validating configs before CI runs.</p>
+                <ul class="checks">
+                    <li><code>apiro scenario run</code> with <code>--dataset</code>, <code>--junit</code>, <code>--html</code>, and <code>--fail</code></li>
+                    <li><code>apiro mock serve</code> with <code>--port</code>, <code>--cors</code>, and <code>--watch</code></li>
+                    <li><code>apiro doctor</code>, <code>apiro show --curl</code>, and <code>apiro send --mock</code></li>
+                </ul>
+                <p class="panel-link-row"><a class="text-link" th:href="@{/docs/cli}">Explore all CLI commands &rarr;</a></p>
+            </div>
+            <figure class="shot cli-terminal">
+                <div class="cli-terminal-bar">
+                    <span class="shot-title">apiro cli</span>
+                    <div class="cli-tabs" role="tablist" aria-label="CLI examples" data-tabs="cli">
+                        <button type="button" class="cli-tab" role="tab" aria-selected="true" data-tab="send">Send &amp; CI</button>
+                        <button type="button" class="cli-tab" role="tab" aria-selected="false" data-tab="mock" tabindex="-1">Mock serve</button>
+                        <button type="button" class="cli-tab" role="tab" aria-selected="false" data-tab="doctor" tabindex="-1">Doctor</button>
+                    </div>
+                </div>
+                <div class="cli-pane" data-panel="send">
+                    <pre><code class="language-terminal">$ apiro list shop
+Project: shop (file version 5)
+
+Environments
+  dev
+  mock
+
+Scenarios
+  Checkout Flow (3 steps)
+
+Requests
+  3f0c9a52  POST  Auth / login
+  a84e21c7  GET   Orders / getOrder
+
+$ apiro send shop a84e21c7 -e dev --pretty
+HTTP 200 OK (42 ms, 118 B)
+{
+  "id": "ord_1042",
+  "status": "CONFIRMED",
+  "total": 49.90
+}
+
+$ apiro scenario run shop "Checkout Flow" -e ci --junit reports/junit.xml --fail
+[PASSED] 1. Auth / login  200  38 ms
+[PASSED] 2. Orders / create  201  51 ms
+[PASSED] 3. Orders / getOrder  200  29 ms
+Scenario passed in 118 ms: 3 passed, 0 failed, 0 skipped</code></pre>
+                </div>
+                <div class="cli-pane" data-panel="mock" hidden>
+                    <pre><code class="language-terminal">$ apiro mock serve shop --port 4010 --watch --cors
+Mock server listening on http://127.0.0.1:4010
+Loaded 12 active rules (0 shadowed, 0 out-of-date)
+Watching shop.apiro.json for changes...
+
+GET /api/orders/ord_1042  200 OK  [rule: order-found, 2 ms]
+POST /api/orders          201 Created  [rule: create-order, 4 ms]</code></pre>
+                </div>
+                <div class="cli-pane" data-panel="doctor" hidden>
+                    <pre><code class="language-terminal">$ apiro doctor shop -e ci
+Doctor: shop (environment: ci)
+[PASSED] Project schema v5 valid
+[PASSED] 14/14 request references resolved
+[WARN]   Environment secret PAYMENT_KEY not set in shell env
+         Fix: export PAYMENT_KEY=&lt;value&gt; before running CI scenarios
+Summary: 2 passed, 1 warning, 0 errors</code></pre>
                 </div>
             </figure>
         </div>
     </section>
 
-    <section class="paths-band">
+    <section class="band">
         <div class="wrap">
-            <div class="section-head">
-                <p class="section-kicker">Architecture</p>
-                <h2>One project file, three ways in</h2>
-                <p class="section-sub">Requests, environments, scenarios and mocks live in one <code>.apiro.json</code> file. The desktop app and the CLI both open it, and with the SDK you can build it from your Spring code.</p>
+            <div class="section-row">
+                <div>
+                    <p class="kicker">Workspace design</p>
+                    <h2>Plain files on your disk, zero lock-in</h2>
+                </div>
+                <p class="section-sub">Keep collections versioned beside your services while secrets and request history remain safely local.</p>
             </div>
-            <ol class="paths">
+            <ul class="bento-grid">
                 <li>
-                    <a class="path" th:href="@{/docs/desktop}">
-                        <div class="path-meta">
-                            <span class="path-num">01</span>
-                            <span class="path-spec">JavaFX App</span>
-                        </div>
-                        <h3>Apiro Desktop</h3>
-                        <p>Send requests, search JSON responses, compare two runs, serve mocks and build scenarios as a list or a diagram.</p>
-                        <span class="path-cta">Read the desktop guide</span>
-                    </a>
+                    <span class="bento-index">01</span>
+                    <h3>One file per project</h3>
+                    <p>Store readable <code>.apiro.json</code> files in Git; secrets and history live in a separate gitignored <code>.apiro</code> folder. Export anytime to Postman v2.1 or OpenAPI 3.0.</p>
                 </li>
                 <li>
-                    <a class="path" th:href="@{/docs/cli}">
-                        <div class="path-meta">
-                            <span class="path-num">02</span>
-                            <span class="path-spec">Terminal &amp; CI</span>
-                        </div>
-                        <h3>Apiro CLI</h3>
-                        <p>Run scenarios with JUnit and HTML reports, start a mock server, check your setup with <code>doctor</code> and export cURL.</p>
-                        <span class="path-cta">Read the CLI guide</span>
-                    </a>
+                    <span class="bento-index">02</span>
+                    <h3>Response inspector &amp; diff</h3>
+                    <p>Search JSON trees, capture response fields as variables, or pin a baseline run to diff subsequent responses side by side.</p>
                 </li>
                 <li>
-                    <a class="path" th:href="@{/docs/sdk}">
-                        <div class="path-meta">
-                            <span class="path-num">03</span>
-                            <span class="path-spec">Spring Starter</span>
-                        </div>
-                        <h3>Apiro SDK</h3>
-                        <p>Reads your Spring MVC routes, Bean Validation rules and security annotations, so you don't write API specs by hand.</p>
-                        <span class="path-cta">Read the SDK guide</span>
-                    </a>
+                    <span class="bento-index">03</span>
+                    <h3>Demo project &amp; shortcuts</h3>
+                    <p>Launch the <strong>Apiro Demo Store</strong> guided 5-step tour, jump anywhere with <code>Ctrl+K</code>, view shortcuts via <code>Ctrl+/</code>, or export sanitized diagnostics.</p>
+                </li>
+                <li>
+                    <span class="bento-index">04</span>
+                    <h3>Themes &amp; icon packs</h3>
+                    <p>Install custom color themes and icon packs from a local <code>.zip</code> archive or URL in <strong>Settings &rarr; Plugins</strong> with instant hot-reload.</p>
+                </li>
+            </ul>
+        </div>
+    </section>
+
+    <section id="setup">
+        <div class="wrap stack">
+            <div>
+                <p class="kicker">Spring Boot &amp; Spring MVC SDK</p>
+                <h2>Set up a Spring Boot or Spring MVC app</h2>
+                <p class="section-sub">Use the Spring Boot starter—or <code>@EnableApiro</code> in plain Spring MVC—so Apiro generates your project from live routes and validation metadata.</p>
+                <p class="note">Without Spring Boot, add <code>apiro-spring-webmvc</code> and place <code>@EnableApiro</code> on a configuration class. Requires Java 8+ (tested on Spring Boot 2.7&ndash;4.1 and Spring Framework 5.3&ndash;7.0).</p>
+                <p class="panel-link-row"><a class="text-link" th:href="@{/docs/sdk}">Full SDK reference &rarr;</a></p>
+            </div>
+            <ol class="steps">
+                <li>
+                    <h3>Add the starter dependency</h3>
+                    <pre><code>&lt;dependency&gt;
+    &lt;groupId&gt;io.github.itech-mm.apiro&lt;/groupId&gt;
+    &lt;artifactId&gt;apiro-spring-boot-starter&lt;/artifactId&gt;
+    &lt;version&gt;[[${site.sdkVersion()}]]&lt;/version&gt;
+&lt;/dependency&gt;</code></pre>
+                </li>
+                <li>
+                    <h3>Enable in your development profile</h3>
+                    <pre><code>apiro.enabled=true</code></pre>
+                </li>
+                <li>
+                    <h3>Configure or copy the access token</h3>
+                    <p>Set <code>apiro.token</code> or copy the generated token from the startup log. If Spring Security is active, permit <code>/apiro/manifest</code>.</p>
+                </li>
+                <li>
+                    <h3>Import your project</h3>
+                    <pre><code>apiro import shop --from http://localhost:8080/apiro/manifest --token &lt;token&gt;</code></pre>
                 </li>
             </ol>
         </div>
@@ -95,10 +303,12 @@
 
     <section class="band" id="download" th:if="${site != null and site.downloads() != null}">
         <div class="wrap">
-            <div class="section-head">
-                <p class="section-kicker">Release v[[${site.appVersion()}]]</p>
-                <h2>Download Apiro Desktop &amp; CLI</h2>
-                <p class="section-sub">The desktop installers come with Java included. The CLI is a portable archive and needs Java 17 or later.</p>
+            <div class="section-row">
+                <div>
+                    <p class="kicker">Release v[[${site.appVersion()}]]</p>
+                    <h2>Download Apiro Desktop &amp; CLI</h2>
+                </div>
+                <p class="section-sub">Desktop installers include a bundled Java runtime. Portable CLI archives require Java 17 or later.</p>
             </div>
             <div class="download-grid">
                 <article class="download-card">
@@ -107,7 +317,7 @@
                             <h3>Apiro Desktop</h3>
                             <p>Native installer &middot; Bundled Java runtime</p>
                         </div>
-                        <span class="download-badge">v[[${site.appVersion()}]]</span>
+                        <span class="download-ver">v[[${site.appVersion()}]]</span>
                     </div>
                     <div class="download-list">
                         <a class="download-row" th:href="${site.downloads().desktopWindowsUrl()}" download>
@@ -139,7 +349,7 @@
                             <h3>Apiro CLI</h3>
                             <p>Portable archive &middot; Requires Java 17+</p>
                         </div>
-                        <span class="download-badge">v[[${site.appVersion()}]]</span>
+                        <span class="download-ver">v[[${site.appVersion()}]]</span>
                     </div>
                     <div class="download-list">
                         <a class="download-row" th:href="${site.downloads().cliWindowsUrl()}" download>
@@ -174,209 +384,19 @@
         </div>
     </section>
 
-    <section id="features">
-        <div class="wrap split">
-            <div>
-                <p class="section-kicker">Manifest &amp; spec sync</p>
-                <h2>Import from Spring MVC, OpenAPI or Postman</h2>
-                <p>Point Apiro at a running Spring app, or give it an OpenAPI 3.x, Swagger 2.0 or Postman v2.x file. It creates the folders and requests for you. When the source has enough detail, you also get validation hints, authorization settings, suggested scenarios and mock cases. You can paste in a cURL command too.</p>
-                <ul class="checks">
-                    <li>Requests built from Spring mappings and Bean Validation rules</li>
-                    <li><strong>Contract OK / Drift</strong> checks against declared response schemas</li>
-                    <li><strong>Project Doctor</strong> flags missing <code>baseUrl</code>, unset secrets, and unresolved variables</li>
-                </ul>
-            </div>
-            <!-- Screenshot placeholder: replace with <img th:src="@{/images/desktop/home-import.png}" width="1280" height="720" loading="lazy" decoding="async" alt="Manifest review step showing endpoints and generated mock case counts"> -->
-            <figure class="shot shot-placeholder" tabindex="0">
-                <div class="shot-placeholder-bar">
-                    <span class="shot-dots" aria-hidden="true"><span></span><span></span><span></span></span>
-                    <code class="shot-filename">static/images/desktop/home-import.png</code>
-                    <span class="shot-size">1280 &times; 720</span>
-                </div>
-                <div class="shot-placeholder-body">
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <rect x="3" y="5" width="18" height="14" rx="2"/>
-                        <circle cx="8.5" cy="10" r="1.5"/>
-                        <path d="M21 16l-5-5-4 4-2-2-7 6"/>
-                    </svg>
-                    <strong class="shot-placeholder-title">Manifest Import Review &mdash; home-import.png</strong>
-                    <p class="shot-placeholder-caption">Capture the Review step after loading a manifest, showing endpoint checkboxes and generated mock case summaries.</p>
-                </div>
-            </figure>
-        </div>
-    </section>
-
-    <section class="band" id="workflows">
-        <div class="wrap split reverse">
-            <div>
-                <p class="section-kicker">Orchestration</p>
-                <h2>Chain requests into scenarios</h2>
-                <p>Pass values from one request to the next and edit the flow as a list or a diagram. You can start from your History or a suggested scenario, then run it once for every row of a CSV or TSV file.</p>
-                <ul class="checks">
-                    <li>Scenarios built from History pick up tokens and IDs for you</li>
-                    <li>Branch on <code>all</code>, <code>any</code> or <code>else</code> rules</li>
-                    <li>Use <code>${columnName}</code> in dataset runs, with JUnit and HTML reports in CI</li>
-                </ul>
-            </div>
-            <!-- Screenshot placeholder: replace with <img th:src="@{/images/desktop/home-scenario.png}" width="1280" height="720" loading="lazy" decoding="async" alt="Scenario in diagram view with connected steps and conditional branches"> -->
-            <figure class="shot shot-placeholder" tabindex="0">
-                <div class="shot-placeholder-bar">
-                    <span class="shot-dots" aria-hidden="true"><span></span><span></span><span></span></span>
-                    <code class="shot-filename">static/images/desktop/home-scenario.png</code>
-                    <span class="shot-size">1280 &times; 720</span>
-                </div>
-                <div class="shot-placeholder-body">
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <rect x="3" y="5" width="18" height="14" rx="2"/>
-                        <circle cx="8.5" cy="10" r="1.5"/>
-                        <path d="M21 16l-5-5-4 4-2-2-7 6"/>
-                    </svg>
-                    <strong class="shot-placeholder-title">Scenario Diagram &mdash; home-scenario.png</strong>
-                    <p class="shot-placeholder-caption">Capture a scenario in Diagram view showing connected request steps, conditional branches, and assertions.</p>
-                </div>
-            </figure>
-        </div>
-    </section>
-
-    <section id="mocks">
-        <div class="wrap split">
-            <div>
-                <p class="section-kicker">Mocks</p>
-                <h2>Mock responses inside the app or over HTTP</h2>
-                <p>Switch to a Mock environment to test inside the app, or start the HTTP mock server so other clients can call it. Rules are matched by priority, then by how specific they are. If your manifest has response details, importing it creates a first set for you.</p>
-                <ul class="checks">
-                    <li>Several cases per endpoint, and <code>X-Mock-Case</code> to force one</li>
-                    <li><strong>Test match</strong>, live request logs and a <code>SHADOWED</code> warning for rules that can never match</li>
-                    <li>Re-import flags rules that are <code>OUT OF DATE</code> or show <code>ENDPOINT REMOVED</code></li>
-                </ul>
-            </div>
-            <!-- Screenshot placeholder: replace with <img th:src="@{/images/desktop/home-mocks.png}" width="1280" height="720" loading="lazy" decoding="async" alt="Mocks page with grouped endpoints, case tabs, Mock profile, and Test match"> -->
-            <figure class="shot shot-placeholder" tabindex="0">
-                <div class="shot-placeholder-bar">
-                    <span class="shot-dots" aria-hidden="true"><span></span><span></span><span></span></span>
-                    <code class="shot-filename">static/images/desktop/home-mocks.png</code>
-                    <span class="shot-size">1280 &times; 720</span>
-                </div>
-                <div class="shot-placeholder-body">
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <rect x="3" y="5" width="18" height="14" rx="2"/>
-                        <circle cx="8.5" cy="10" r="1.5"/>
-                        <path d="M21 16l-5-5-4 4-2-2-7 6"/>
-                    </svg>
-                    <strong class="shot-placeholder-title">Mocks &amp; Profile Editor &mdash; home-mocks.png</strong>
-                    <p class="shot-placeholder-caption">Capture the Mocks page showing the Mock mode banner, grouped endpoint list, pinned case tabs, and Mock profile / Test match controls.</p>
-                </div>
-            </figure>
-        </div>
-    </section>
-
-    <section class="band" id="cli">
-        <div class="wrap split reverse">
-            <div>
-                <p class="section-kicker">Command line</p>
-                <h2>Use it from a terminal, a script or CI</h2>
-                <p>The CLI opens the same project files as the desktop app. It sends requests, runs scenarios, serves mocks that reload when the file changes, and tells you what's missing before you hit send.</p>
-                <ul class="checks">
-                    <li><code>apiro scenario run</code> with <code>--dataset</code>, <code>--junit</code>, <code>--html</code>, and <code>--fail</code></li>
-                    <li><code>apiro mock serve</code> with <code>--port</code>, <code>--cors</code>, and <code>--watch</code></li>
-                    <li><code>apiro doctor</code>, <code>apiro show --curl</code>, and <code>apiro send --mock</code></li>
-                </ul>
-            </div>
-            <!-- Screenshot placeholder: replace with <img th:src="@{/images/desktop/cli-send.png}" width="1280" height="480" loading="lazy" decoding="async" alt="Terminal running apiro list, apiro send, and apiro mock list"> -->
-            <figure class="shot shot-placeholder" tabindex="0">
-                <div class="shot-placeholder-bar">
-                    <span class="shot-dots" aria-hidden="true"><span></span><span></span><span></span></span>
-                    <code class="shot-filename">static/images/desktop/cli-send.png</code>
-                    <span class="shot-size">1280 &times; 480</span>
-                </div>
-                <div class="shot-placeholder-body">
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <rect x="3" y="5" width="18" height="14" rx="2"/>
-                        <circle cx="8.5" cy="10" r="1.5"/>
-                        <path d="M21 16l-5-5-4 4-2-2-7 6"/>
-                    </svg>
-                    <strong class="shot-placeholder-title">Terminal Workflow &mdash; cli-send.png</strong>
-                    <p class="shot-placeholder-caption">Capture a terminal window running <code>apiro list</code>, <code>apiro send --pretty</code>, and <code>apiro mock list</code>.</p>
-                </div>
-            </figure>
-        </div>
-    </section>
-
-    <section>
+    <section class="closing-section">
         <div class="wrap">
-            <div class="section-head">
-                <p class="section-kicker">More features</p>
-                <h2>Your projects are files on your disk</h2>
-            </div>
-            <ul class="bento">
-                <li class="bento-lead">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg>
-                    <h3>One file per project</h3>
-                    <p>A project is a readable file you can keep next to your code. Secrets and history go in a separate <code>.apiro</code> folder, which you should keep out of Git. You can export to <code>.apiro.json</code>, Postman v2.1 or OpenAPI 3.0.</p>
-                </li>
-                <li>
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.9-3M4 5v4h4"/><path d="M4 13a8 8 0 0 0 14.9 3M20 19v-4h-4"/></svg>
-                    <h3>Response inspector</h3>
-                    <p>Search a JSON response, save a value as a variable, or pin a response and diff later runs against it.</p>
-                </li>
-                <li>
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
-                    <h3>Sample project and tour</h3>
-                    <p>Open the <strong>Apiro Demo Store</strong> and take the 5-step tour. <code>Ctrl+K</code> searches, <code>Ctrl+/</code> lists shortcuts, and <strong>Help</strong> can export a diagnostics file with secrets removed.</p>
-                </li>
-                <li>
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 17.5h7M17.5 14v7"/></svg>
-                    <h3>Themes and icon packs</h3>
-                    <p>Install them from a <code>.zip</code> file or a URL under <strong>Settings &rarr; Plugins</strong>. Reload applies them without a restart.</p>
-                </li>
-            </ul>
-        </div>
-    </section>
-
-    <section class="band" id="setup">
-        <div class="wrap stack">
-            <div>
-                <p class="section-kicker">Quick start</p>
-                <h2>Set up a Spring Boot application</h2>
-                <p class="note">Without Spring Boot, add <code>apiro-spring-webmvc</code> and place <code>@EnableApiro</code> on a configuration class. The SDK requires Java 8+ and is tested against Spring Boot 2.7&ndash;4.1 and Spring Framework 5.3&ndash;7.0.</p>
-            </div>
-            <ol class="steps">
-                <li>
-                    <h3>Add the starter</h3>
-                    <pre><code>&lt;dependency&gt;
-    &lt;groupId&gt;io.github.itech-mm.apiro&lt;/groupId&gt;
-    &lt;artifactId&gt;apiro-spring-boot-starter&lt;/artifactId&gt;
-    &lt;version&gt;[[${site.sdkVersion()}]]&lt;/version&gt;
-&lt;/dependency&gt;</code></pre>
-                </li>
-                <li>
-                    <h3>Turn it on in development</h3>
-                    <p>Add this to the properties file of your development profile:</p>
-                    <pre><code>apiro.enabled=true</code></pre>
-                </li>
-                <li>
-                    <h3>Copy or set the access token</h3>
-                    <p>Set <code>apiro.token</code>, or copy the generated token printed in the startup log. If your application uses Spring Security, permit <code>/apiro/manifest</code>.</p>
-                </li>
-                <li>
-                    <h3>Import the project</h3>
-                    <pre><code>apiro import shop --from http://localhost:8080/apiro/manifest --token &lt;token&gt;</code></pre>
-                </li>
-            </ol>
-        </div>
-    </section>
-
-    <section>
-        <div class="wrap">
-            <div class="closing-card">
-                <h2>Try it on your own API</h2>
-                <p>Download Apiro v[[${site != null ? site.appVersion() : '1.0.0'}]], or read the docs for the desktop app, the CLI and the SDK first.</p>
-                <p class="actions">
+            <div class="closing-strip">
+                <div>
+                    <h2>Try Apiro on your own API</h2>
+                    <p>Download v[[${site != null ? site.appVersion() : '1.0.0'}]], or browse the guides for Desktop, CLI, and the Spring SDK.</p>
+                </div>
+                <div class="actions">
                     <a class="button" href="#download">Download v[[${site != null ? site.appVersion() : '1.0.0'}]]</a>
                     <a class="button secondary" th:href="@{/docs}">Read the docs</a>
-                    <a class="button secondary" th:if="${site != null}" th:href="${site.releaseUrl()}" target="_blank" rel="noopener noreferrer">v[[${site.appVersion()}]] on GitHub</a>
-                    <a class="button secondary" th:if="${site != null}" th:href="${site.sdkRepositoryUrl()}" target="_blank" rel="noopener noreferrer">View the SDK on GitHub</a>
-                </p>
+                    <a class="button secondary" th:if="${site != null}" th:href="${site.releaseUrl()}" target="_blank" rel="noopener noreferrer">GitHub Releases</a>
+                    <a class="button secondary" th:if="${site != null}" th:href="${site.sdkRepositoryUrl()}" target="_blank" rel="noopener noreferrer">SDK GitHub</a>
+                </div>
             </div>
         </div>
     </section>

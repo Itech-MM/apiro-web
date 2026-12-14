@@ -5,6 +5,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.web.servlet.MockMvc;
+
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -30,7 +31,16 @@ class HomePageTests {
                 .andExpect(content().string(containsString("apiro-spring-boot-starter")))
                 .andExpect(content().string(containsString("&lt;version&gt;" + site.sdkVersion() + "&lt;/version&gt;")))
                 .andExpect(content().string(containsString("home-main-window.png")))
-                .andExpect(content().string(containsString("home-mocks.png")));
+                .andExpect(content().string(containsString("home-import.png")))
+                .andExpect(content().string(containsString("home-scenario.png")))
+                .andExpect(content().string(containsString("home-mocks.png")))
+                .andExpect(content().string(containsString("workbench-tabs")))
+                .andExpect(content().string(containsString("wb-tab-features")))
+                .andExpect(content().string(containsString("wb-tab-workflows")))
+                .andExpect(content().string(containsString("wb-tab-mocks")))
+                .andExpect(content().string(containsString("cli-terminal")))
+                .andExpect(content().string(containsString("cli-tabs")))
+                .andExpect(content().string(not(containsString("shot-placeholder"))));
     }
 
     @Test

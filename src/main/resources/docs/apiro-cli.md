@@ -255,7 +255,21 @@ apiro scenario run shop "Checkout Flow" -e ci --dataset users.csv --junit report
 | `--fail` | Exit with code `3` if the scenario or any dataset pass fails |
 | `-q`, `--quiet` | Suppress banner and verbose step progress |
 
-![Terminal output of apiro scenario run executing steps and writing CI reports](/images/desktop/cli-scenario.png)
+```terminal
+$ apiro scenario run shop "Checkout Flow" -e dev --fail
+Running scenario: Checkout Flow
+
+[PASSED] 1. Auth / login  200  38 ms
+    extract token = ***
+    pass status == 200
+[PASSED] 2. Orders / create  201  51 ms
+    extract orderId = ord_1042
+    pass status == 201
+[PASSED] 3. Orders / getOrder  200  29 ms
+    pass $.id == "ord_1042"
+
+Scenario passed in 118 ms: 3 passed, 0 failed, 0 skipped
+```
 
 `<scenario-id-or-name>` matches by scenario id, unique id prefix, name, or `Folder / Name` path.
 
@@ -274,7 +288,24 @@ These commands work with the mock rules in the project, including the ones creat
 
 `<rule-id>` accepts either the full rule id or a unique id prefix from `apiro mock list`.
 
-![Terminal output of apiro mock list and apiro mock show](/images/desktop/cli-mock.png)
+```terminal
+$ apiro mock list shop
+Project: shop (3 mock rules)
+
+  8f2c1a40  [on ]  prio=10  POST   /auth/login -> 200  (Valid login) [generated]
+  a19d4e02  [on ]  prio=20  GET    /orders/{id}  case=404 -> 404  (Order not found) [generated]
+  c44b71e9  [off]  prio=30  GET    /orders/{id}  absent=Authorization -> 401 [generated, edited]
+
+$ apiro mock show shop 8f2c1a40
+{
+  "id": "8f2c1a40-6d1e-4b7a-9c58-2a41e7d0b913",
+  "name": "Valid login",
+  "enabled": true,
+  "priority": 10,
+  "method": "POST",
+  "path": "/auth/login"
+}
+```
 
 `apiro mock list` tags each rule with its status:
 
@@ -315,7 +346,19 @@ apiro doctor shop -e ci --fail
 | `--json` | Print the diagnostic report as JSON |
 | `--fail` | Exit with code `1` when any error is found |
 
-![Terminal output of apiro doctor reporting missing variables and suggested fixes](/images/desktop/cli-doctor.png)
+```terminal
+$ apiro doctor shop -e dev
+Doctor: shop (environment: dev)
+
+  [ERROR] Unresolved variable ${orderId}
+          Used in GET Orders / getOrder (URL)
+          Fix: apiro var set shop orderId <value> --folder "Orders"
+  [WARN]  Secret token has no value on this machine
+          Referenced by Authorization (Bearer)
+          Fix: apiro var set shop token <value> -e dev --secret
+
+Summary: 1 error(s), 1 warning(s).
+```
 
 ## Environments
 

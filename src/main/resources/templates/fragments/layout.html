@@ -3,7 +3,7 @@
 <head th:fragment="head(title, description)">
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="color-scheme" content="dark light">
+    <meta name="color-scheme" content="light dark">
     <title th:text="${title}">Apiro</title>
     <meta name="description" th:content="${description}">
     <meta property="og:type" content="website">
@@ -13,7 +13,7 @@
     <link rel="icon" type="image/png" th:href="@{/images/logo-32.png}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
     <link rel="stylesheet" th:href="@{/css/site.css}">
     <script>
         (function () {
@@ -31,18 +31,15 @@
 <header class="site-header" th:fragment="header">
     <a class="skip-link" href="#content">Skip to content</a>
     <div class="wrap header-bar">
-        <div class="header-left">
-            <a class="brand" th:href="@{/}">
-                <img th:src="@{/images/logo-128.png}" alt="" width="28" height="28">
-                <span>Apiro</span>
-            </a>
-        </div>
+        <a class="brand" th:href="@{/}">
+            <img th:src="@{/images/logo-128.png}" alt="" width="24" height="24">
+            <span>Apiro</span>
+        </a>
         <nav class="header-nav" aria-label="Main">
-            <a class="section-link" th:href="@{/#download}">Download</a>
-            <a class="section-link" th:href="@{/#features}">Features</a>
-            <a class="section-link" th:href="@{/#workflows}">Workflows</a>
-            <a class="section-link" th:href="@{/#mocks}">Mocks</a>
-            <a class="section-link" th:href="@{/#setup}">Setup</a>
+            <a th:href="@{/#workbench}">Workbench</a>
+            <a th:href="@{/#cli}">CLI</a>
+            <a th:href="@{/#setup}">Quick Start</a>
+            <a th:href="@{/#download}">Download</a>
             <a th:href="@{/docs}">Docs</a>
         </nav>
         <div class="header-actions">
@@ -55,14 +52,14 @@
                     <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
                 </svg>
             </button>
-            <a class="header-ext" th:if="${site != null}" th:href="${site.releaseUrl()}" target="_blank" rel="noopener noreferrer">Release v[[${site.appVersion()}]]</a>
+            <a class="header-cta" th:href="@{/#download}">Get Apiro</a>
         </div>
     </div>
 </header>
 
 <footer class="site-footer" th:fragment="footer">
     <div class="wrap footer-bar">
-        <span>Apiro v[[${site != null ? site.appVersion() : '1.0.0'}]] &middot; Apiro SDK licensed under Apache 2.0.</span>
+        <span class="footer-copy">Apiro v[[${site != null ? site.appVersion() : '1.0.0'}]] &middot; The API Orchestration Workbench &middot; Apache 2.0 SDK</span>
         <nav aria-label="Footer">
             <a th:href="@{/docs/desktop}">Desktop</a>
             <a th:href="@{/docs/cli}">CLI</a>
