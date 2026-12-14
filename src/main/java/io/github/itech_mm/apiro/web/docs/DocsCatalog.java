@@ -19,6 +19,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import jakarta.servlet.ServletContext;
 import javax.imageio.ImageIO;
 import javax.imageio.ImageReader;
 import javax.imageio.stream.ImageInputStream;
@@ -35,6 +36,7 @@ import org.commonmark.node.Text;
 import org.commonmark.parser.Parser;
 import org.commonmark.renderer.html.HtmlRenderer;
 import org.commonmark.renderer.text.TextContentRenderer;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ClassPathResource;
@@ -62,8 +64,7 @@ public class DocsCatalog {
         this(properties, "");
     }
 
-    @Autowired
-    public DocsCatalog(DocsProperties properties, @Value("${server.servlet.context-path:}") String contextPath) {
+    public DocsCatalog(DocsProperties properties, String contextPath) {
         String normalizedContextPath = normalizeContextPath(contextPath);
         List<Extension> extensions = List.of(TablesExtension.create());
         Parser parser = Parser.builder().extensions(extensions).build();
@@ -71,6 +72,26 @@ public class DocsCatalog {
         this.pages = properties.pages().stream()
                 .map(name -> load(name, parser, text, extensions, normalizedContextPath))
                 .toList();
+    }
+
+    @Autowired
+    public DocsCatalog(DocsProperties properties,
+            ObjectProvider<ServletContext> servletContextProvider,
+            @Value("${server.servlet.context-path:}") String configuredContextPath) {
+        this(properties, resolveContextPath(servletContextProvider.getIfAvailable(), configuredContextPath));
+    }
+
+    private static String resolveContextPath(ServletContext servletContext, String configuredContextPath) {
+        if (servletContext != null) {
+            String runtimePath = normalizeContextPath(servletContext.getContextPath());
+            if (!runtimePath.isEmpty()) {
+                return runtimePath;
+            }
+            if (!"MockServletContext".equals(servletContext.getClass().getSimpleName())) {
+                return "";
+            }
+        }
+        return configuredContextPath;
     }
 
     public List<DocPage> pages() {
