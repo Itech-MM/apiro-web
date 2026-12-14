@@ -40,6 +40,8 @@ class HomePageTests {
                 .andExpect(content().string(containsString("wb-tab-mocks")))
                 .andExpect(content().string(containsString("cli-terminal")))
                 .andExpect(content().string(containsString("cli-tabs")))
+                .andExpect(content().string(containsString("community-sdks")))
+                .andExpect(content().string(containsString("https://github.com/Itech-MM/apiro-sdk/blob/main/docs/building-an-sdk.md")))
                 .andExpect(content().string(not(containsString("shot-placeholder"))));
     }
 

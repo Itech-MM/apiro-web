@@ -21,6 +21,8 @@ You don't have to write or maintain API description files. The manifest comes fr
 - [Context path and servlet path](#context-path-and-servlet-path)
 - [Troubleshooting](#troubleshooting)
 - [Manifest format](#manifest-format)
+- [Build an SDK for your language](#build-an-sdk-for-your-language)
+- [SDK documentation and resources](#sdk-documentation-and-resources)
 - [License](#license)
 
 ## How it works
@@ -62,14 +64,14 @@ Maven:
 <dependency>
     <groupId>io.github.itech-mm.apiro</groupId>
     <artifactId>apiro-spring-boot-starter</artifactId>
-    <version>1.0.0</version>
+    <version>1.0.1</version>
 </dependency>
 ```
 
 Gradle:
 
 ```groovy
-implementation 'io.github.itech-mm.apiro:apiro-spring-boot-starter:1.0.0'
+implementation 'io.github.itech-mm.apiro:apiro-spring-boot-starter:1.0.1'
 ```
 
 ### 2. Turn it on
@@ -106,7 +108,7 @@ The manifest is now available at `http://localhost:8080/apiro/manifest`. Continu
 <dependency>
     <groupId>io.github.itech-mm.apiro</groupId>
     <artifactId>apiro-spring-webmvc</artifactId>
-    <version>1.0.0</version>
+    <version>1.0.1</version>
 </dependency>
 ```
 
@@ -291,7 +293,7 @@ The manifest is plain, versioned JSON (`manifestVersion: 1`). Framework producer
 <dependency>
     <groupId>io.github.itech-mm.apiro</groupId>
     <artifactId>apiro-spec</artifactId>
-    <version>1.0.0</version>
+    <version>1.0.1</version>
 </dependency>
 ```
 
@@ -303,7 +305,7 @@ Manifest readers in Apiro also accept additive `endpoints[*].responses` and top-
   "source": "runtime",
   "generator": {
     "name": "apiro-spring-webmvc",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "framework": "spring-webmvc"
   },
   "application": {
@@ -366,8 +368,32 @@ Manifest readers in Apiro also accept additive `endpoints[*].responses` and top-
 }
 ```
 
-More sample manifests are available in the `apiro-spec` module under `examples/`.
+More canonical sample manifests (including `orders.json`, `responses.json`, `generics.json`, `conditions.json`, and `security.json`) are available in the [apiro-spec examples folder](https://github.com/Itech-MM/apiro-sdk/tree/main/apiro-spec/src/main/resources/examples).
+
+## Build an SDK for your language
+
+Using **Python (Django / FastAPI / Flask)**, **C# / .NET (ASP.NET Core)**, **Go (net/http / Gin / Echo / Fiber)**, **Node.js / TypeScript (NestJS / Express / Fastify)**, **PHP (Laravel)**, **Ruby (Rails)**, or **Rust**?
+
+**Community developers are warmly invited to build and publish Apiro SDKs for any language or framework!** There are no rigid architecture, naming, or dependency rules—build your library in whatever style fits your ecosystem best.
+
+To work seamlessly with Apiro Desktop and Apiro CLI, your SDK only needs two things:
+
+1. **Endpoint & token:** Expose `GET /apiro/manifest` (returning `application/json` with `Cache-Control: no-store`) protected by the `X-Apiro-Token` header (`401 Unauthorized` when missing or invalid), or export the manifest to a `.json` file.
+2. **Manifest v1 JSON pattern:** Emit valid JSON matching `manifestVersion: 1` (`generator`, `endpoints`, optional `parameters`, `body`, `responses`, `errors`, `security`, and `schemas`).
+
+Start with our step-by-step **[Build an Apiro SDK Guide](https://github.com/Itech-MM/apiro-sdk/blob/main/docs/building-an-sdk.md)** (includes a 30-second working JSON template and starting ideas for Python, C#/.NET, Go, and Node.js). Once you have a prototype or release, open a thread on **[flexitech-mm/apiro/issues](https://github.com/flexitech-mm/apiro/issues)** to get your SDK featured on this site.
+
+## SDK documentation and resources
+
+Browse the complete guides and source in the **[Apiro SDK GitHub repository](https://github.com/Itech-MM/apiro-sdk)**:
+
+- [SDK Overview & Quick Start (README)](https://github.com/Itech-MM/apiro-sdk#readme) — Maven & Gradle setup, Spring Boot and plain Spring MVC quick starts, and compatibility matrix.
+- [Configuration & Security Guide](https://github.com/Itech-MM/apiro-sdk/blob/main/docs/configuration.md) — All `apiro.*` properties, Spring Security `SecurityFilterChain` permit rules, profile warnings, and file export.
+- [Spring Integration Guide](https://github.com/Itech-MM/apiro-sdk/blob/main/docs/spring-integration.md) — Spring Boot starter vs. `@EnableApiro`, programmatic `ManifestBuilder`, and dependency hygiene.
+- [Manifest v1 Specification](https://github.com/Itech-MM/apiro-sdk/blob/main/docs/manifest-format.md) — Full field reference, parameter & Bean Validation mapping, `responses` / `errors`, and security annotations.
+- [Build an Apiro SDK (Community Guide)](https://github.com/Itech-MM/apiro-sdk/blob/main/docs/building-an-sdk.md) — Open guide for global developers building SDKs for Python, C#/.NET, Go, Node.js, and other stacks.
+- [Canonical Example Manifests](https://github.com/Itech-MM/apiro-sdk/tree/main/apiro-spec/src/main/resources/examples) — Reference JSON fixtures from `apiro-spec`.
 
 ## License
 
-Apache License 2.0. Source: <https://github.com/Itech-MM/apiro-sdk>
+Copyright 2026 **Flexitech MM**. Licensed under the [Apache License 2.0](https://github.com/Itech-MM/apiro-sdk/blob/main/LICENSE). Source: <https://github.com/Itech-MM/apiro-sdk>

@@ -27,7 +27,9 @@ class DocsCatalogTests {
         String html = catalog.find("cli").orElseThrow().html();
         assertThat(html).contains("id=\"create-a-project\"").contains("href=\"#create-a-project\"");
         String sdk = catalog.find("sdk").orElseThrow().html();
-        assertThat(sdk).contains("id=\"1-add-the-dependency\"").contains("id=\"1-add-the-dependency-1\"");
+        assertThat(sdk).contains("id=\"1-add-the-dependency\"").contains("id=\"1-add-the-dependency-1\"")
+                .contains("id=\"build-an-sdk-for-your-language\"")
+                .contains("https://github.com/Itech-MM/apiro-sdk/blob/main/docs/building-an-sdk.md");
     }
 
     @Test

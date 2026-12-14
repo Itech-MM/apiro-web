@@ -274,7 +274,7 @@ Summary: 2 passed, 1 warning, 0 errors</code></pre>
                 <h2>Set up a Spring Boot or Spring MVC app</h2>
                 <p class="section-sub">Use the Spring Boot starter—or <code>@EnableApiro</code> in plain Spring MVC—so Apiro generates your project from live routes and validation metadata.</p>
                 <p class="note">Without Spring Boot, add <code>apiro-spring-webmvc</code> and place <code>@EnableApiro</code> on a configuration class. Requires Java 8+ (tested on Spring Boot 2.7&ndash;4.1 and Spring Framework 5.3&ndash;7.0).</p>
-                <p class="panel-link-row"><a class="text-link" th:href="@{/docs/sdk}">Full SDK reference &rarr;</a></p>
+                <p class="panel-link-row"><a class="text-link" th:href="@{/docs/sdk}">Full SDK reference &rarr;</a> &nbsp;&middot;&nbsp; <a class="text-link" th:if="${site != null}" th:href="${site.sdkRepositoryUrl()}" target="_blank" rel="noopener noreferrer">SDK guides on GitHub &rarr;</a></p>
             </div>
             <ol class="steps">
                 <li>
@@ -298,6 +298,23 @@ Summary: 2 passed, 1 warning, 0 errors</code></pre>
                     <pre><code>apiro import shop --from http://localhost:8080/apiro/manifest --token &lt;token&gt;</code></pre>
                 </li>
             </ol>
+        </div>
+    </section>
+
+    <section class="closing-section" id="community-sdks">
+        <div class="wrap">
+            <div class="closing-strip">
+                <div>
+                    <p class="kicker">Open Manifest v1 &middot; Community SDKs Welcome</p>
+                    <h2>Build an Apiro SDK for your language</h2>
+                    <p>Using Python (Django / FastAPI), C# / .NET, Go, Node.js, PHP, or Ruby? Global developers are welcome to build SDKs in their own style&mdash;just follow the <code>X-Apiro-Token</code> endpoint and Manifest v1 JSON pattern.</p>
+                </div>
+                <div class="actions">
+                    <a class="button" href="https://github.com/Itech-MM/apiro-sdk/blob/main/docs/building-an-sdk.md" target="_blank" rel="noopener noreferrer">Build an SDK Guide</a>
+                    <a class="button secondary" th:href="@{/docs/sdk#build-an-sdk-for-your-language}">Manifest &amp; SDK Docs</a>
+                    <a class="button secondary" th:if="${site != null}" th:href="${site.repositoryUrl() + '/issues'}" target="_blank" rel="noopener noreferrer">Share Your SDK</a>
+                </div>
+            </div>
         </div>
     </section>
 
