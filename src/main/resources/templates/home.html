@@ -412,6 +412,29 @@ Summary: 2 passed, 1 warning, 0 errors</code></pre>
                     </div>
                 </article>
             </div>
+            <aside class="download-notice" role="note" aria-label="Unsigned installer instructions">
+                <div class="download-notice-head">
+                    <span class="download-notice-badge">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M12 3 2.5 20h19L12 3Z"/>
+                            <path d="M12 9.5v4.5"/>
+                            <circle cx="12" cy="17" r="0.8" fill="currentColor" stroke="none"/>
+                        </svg>
+                        Warning &middot; Unsigned Installers
+                    </span>
+                    <p>Because our <code>.msi</code> and <code>.dmg</code> builds are not yet Microsoft/Apple code-signed, follow these manual steps on first launch:</p>
+                </div>
+                <div class="download-notice-grid">
+                    <div class="download-notice-item">
+                        <strong>Windows (<code>.msi</code>)</strong>
+                        <p>If Microsoft Defender SmartScreen prompts, click <strong>More info</strong> &rarr; <strong>Run anyway</strong>.</p>
+                    </div>
+                    <div class="download-notice-item">
+                        <strong>macOS (<code>.dmg</code>)</strong>
+                        <p>Drag <strong>Apiro</strong> into <strong>Applications</strong>. If blocked, click <strong>Done</strong> and open <strong>System Settings &rarr; Privacy &amp; Security &rarr; Open Anyway</strong> (or run <code>xattr -cr /Applications/Apiro.app</code> in Terminal).</p>
+                    </div>
+                </div>
+            </aside>
             <div class="download-meta">
                 <a th:href="${site.releaseUrl()}" target="_blank" rel="noopener noreferrer">v[[${site.appVersion()}]] Release notes &amp; SHA256SUMS.txt</a>
                 <a th:href="${site.issuesUrl()}" target="_blank" rel="noopener noreferrer">Report an issue</a>

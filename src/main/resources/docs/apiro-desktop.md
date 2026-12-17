@@ -57,6 +57,10 @@ shasum -a 256 -c SHA256SUMS.txt --ignore-missing
 Get-FileHash .\Apiro-{{appVersion}}-windows-x64.msi -Algorithm SHA256
 ```
 
+> **First launch on macOS & Windows:** Installers are not yet Apple/Microsoft code-signed, so your OS may show a security prompt:
+> - **macOS:** Drag **Apiro** into **Applications**. If macOS shows *"Apiro Not Opened / Apple could not verify..."*, click **Done**, then open **System Settings → Privacy & Security → Open Anyway** (or run `xattr -cr /Applications/Apiro.app` in Terminal).
+> - **Windows:** If Microsoft Defender SmartScreen prompts, click **More info → Run anyway**.
+
 ## Quick start
 
 You can try Apiro without connecting an application. Click **Try sample project** on the welcome screen (or choose **Help -> Load Sample Project**) to open **Apiro Demo Store**. **Help -> Interactive Workspace Tour** walks you through the window in 5 steps.
@@ -470,6 +474,7 @@ To add your own themes or icon packs by hand, put the plugin folders in `~/.apir
 
 - **Logs**: Application logs are written to `~/.apiro/logs/`. Open **Help -> View Logs...** to inspect logs inside Apiro or **Help -> Open Logs Folder** to browse the files directly.
 - **Diagnostics bundle**: Choose **Help -> Export Diagnostics...** to save a `.zip` support bundle with authorization tokens, passwords, and API keys redacted automatically.
+- **Documentation**: Open **Help -> Documentation** anytime to jump to this guide (`https://flexitech.publicvm.com/apiro/docs/desktop`).
 - **Updates and issues**: Apiro checks for new releases by itself. You can also check with **Help -> Check for Updates...**. To report a bug, open **Help -> Report an Issue...** or visit [GitHub Issues](https://github.com/flexitech-mm/apiro/issues/new).
 
 ## Keyboard shortcuts

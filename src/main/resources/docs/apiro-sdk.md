@@ -64,14 +64,20 @@ Maven:
 <dependency>
     <groupId>io.github.itech-mm.apiro</groupId>
     <artifactId>apiro-spring-boot-starter</artifactId>
-    <version>1.0.1</version>
+    <version>{{sdkVersion}}</version>
 </dependency>
 ```
 
-Gradle:
+Gradle Kotlin DSL (`build.gradle.kts`):
+
+```kotlin
+implementation("io.github.itech-mm.apiro:apiro-spring-boot-starter:{{sdkVersion}}")
+```
+
+Gradle Groovy DSL (`build.gradle`):
 
 ```groovy
-implementation 'io.github.itech-mm.apiro:apiro-spring-boot-starter:1.0.1'
+implementation 'io.github.itech-mm.apiro:apiro-spring-boot-starter:{{sdkVersion}}'
 ```
 
 ### 2. Turn it on
@@ -108,7 +114,7 @@ The manifest is now available at `http://localhost:8080/apiro/manifest`. Continu
 <dependency>
     <groupId>io.github.itech-mm.apiro</groupId>
     <artifactId>apiro-spring-webmvc</artifactId>
-    <version>1.0.1</version>
+    <version>{{sdkVersion}}</version>
 </dependency>
 ```
 
@@ -303,7 +309,7 @@ The manifest is plain, versioned JSON (`manifestVersion: 1`). Framework producer
 <dependency>
     <groupId>io.github.itech-mm.apiro</groupId>
     <artifactId>apiro-spec</artifactId>
-    <version>1.0.1</version>
+    <version>{{sdkVersion}}</version>
 </dependency>
 ```
 
@@ -315,7 +321,7 @@ Manifest readers in Apiro also accept additive `endpoints[*].responses` and top-
   "source": "runtime",
   "generator": {
     "name": "apiro-spring-webmvc",
-    "version": "1.0.1",
+    "version": "{{sdkVersion}}",
     "framework": "spring-webmvc"
   },
   "application": {

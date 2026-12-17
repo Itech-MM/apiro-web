@@ -13,6 +13,10 @@
     --accent-ink: #ffffff;
     --accent-soft: rgba(5, 150, 105, 0.08);
     --link: #047857;
+    --warn-bg: rgba(245, 158, 11, 0.10);
+    --warn-border: rgba(217, 119, 6, 0.42);
+    --warn-accent: #d97706;
+    --warn-text: #92400e;
     --code-bg: #0f172a;
     --code-text: #e2e8f0;
     --shot-bg: #f1f5f9;
@@ -40,6 +44,10 @@
     --accent-ink: #031910;
     --accent-soft: rgba(16, 185, 129, 0.12);
     --link: #34d399;
+    --warn-bg: rgba(245, 158, 11, 0.11);
+    --warn-border: rgba(251, 191, 36, 0.38);
+    --warn-accent: #fbbf24;
+    --warn-text: #fde68a;
     --code-bg: #06090f;
     --code-text: #e2e8f0;
     --shot-bg: #0c111a;
@@ -73,6 +81,8 @@ body {
 
 main {
     flex: 1;
+    min-width: 0;
+    overflow-x: clip;
 }
 
 img {
@@ -127,10 +137,12 @@ code, pre {
     border-radius: 5px;
     background: var(--surface-2);
     font-size: 0.84em;
+    overflow-wrap: anywhere;
 }
 
 pre {
     margin: 0;
+    max-width: 100%;
     padding: 14px 16px;
     overflow-x: auto;
     border: 1px solid var(--border);
@@ -142,6 +154,8 @@ pre {
 
 .code-block {
     position: relative;
+    min-width: 0;
+    max-width: 100%;
 }
 
 .code-block .copy-code {
@@ -682,7 +696,7 @@ section {
 
 .pillars-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
     gap: 1px;
     margin: 0;
     padding: 0;
@@ -811,8 +825,13 @@ section {
 
 .workbench-panel {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 24px;
     align-items: center;
+}
+
+.workbench-panel > * {
+    min-width: 0;
 }
 
 .workbench-panel[hidden] {
@@ -873,6 +892,7 @@ section {
 /* Splits & CLI interactive terminal */
 .split {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 28px;
     align-items: center;
 }
@@ -968,7 +988,7 @@ section {
 /* Connected 4-cell File-First Grid */
 .bento-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
     gap: 1px;
     margin: 0;
     padding: 0;
@@ -1008,7 +1028,16 @@ section {
 /* Quick Setup Steps */
 .stack {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 28px;
+}
+
+.stack > *,
+.steps > li,
+.pillars-grid > *,
+.bento-grid > *,
+.download-grid > * {
+    min-width: 0;
 }
 
 .steps {
@@ -1087,7 +1116,7 @@ section {
 /* Release downloads */
 .download-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
     gap: 16px;
 }
 
@@ -1181,6 +1210,86 @@ section {
     font-size: 0.78rem;
     font-weight: 600;
     white-space: nowrap;
+}
+
+.download-notice {
+    margin-top: 16px;
+    padding: 16px 18px;
+    border: 1px solid var(--warn-border);
+    border-left: 4px solid var(--warn-accent);
+    border-radius: var(--radius);
+    background: var(--warn-bg);
+    font-size: 0.88rem;
+    line-height: 1.55;
+    color: var(--text);
+}
+
+.download-notice p {
+    margin: 0;
+    color: var(--muted);
+}
+
+.download-notice strong {
+    color: var(--text);
+}
+
+.download-notice-head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.download-notice-head p {
+    color: var(--text);
+    font-size: 0.9rem;
+}
+
+.download-notice-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 3px 10px;
+    border: 1px solid var(--warn-border);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--warn-text);
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+}
+
+.download-notice-badge svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: var(--warn-accent);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+}
+
+.download-notice-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: 12px 20px;
+    padding-top: 12px;
+    border-top: 1px solid var(--warn-border);
+}
+
+.download-notice-item {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.download-notice-item > strong {
+    font-size: 0.88rem;
 }
 
 .download-meta {
@@ -1656,8 +1765,20 @@ section {
         padding: 14px;
     }
 
+    .wrap {
+        padding: 0 16px;
+    }
     .steps > li {
-        padding-left: 40px;
+        padding-left: 38px;
+    }
+    .steps > li::before {
+        width: 28px;
+        height: 28px;
+        font-size: 0.78rem;
+    }
+    .steps > li::after {
+        top: 34px;
+        left: 13px;
     }
 }
 

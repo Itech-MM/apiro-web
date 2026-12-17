@@ -56,6 +56,8 @@ Download Apiro CLI v{{appVersion}} for your operating system. All files and chec
 apiro help
 ```
 
+> **Note:** Each archive bundles its own Java runtime (`apiro.exe` on Windows; `./apiro` on macOS/Linux). On macOS, if Gatekeeper blocks an archive downloaded from a browser, clear the quarantine attribute with `xattr -cr ./apiro-cli-{{appVersion}}`.
+
 ## Quick start
 
 Make your application publish its API with the [Apiro SDK](apiro-sdk.md), start it, then run:
