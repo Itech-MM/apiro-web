@@ -36,20 +36,20 @@ New here, with no project yet? Start with [Create a project](#create-a-project).
 ## Requirements
 
 - Windows (x64), macOS (Apple Silicon), or Linux (amd64)
-- Java 17 or later on your `PATH`
+- Self-contained v{{appVersion}} portable archives include a bundled Java runtime (no separate Java installation is required)
 
 ## Install
 
-Download Apiro CLI v1.0.0 for your operating system. All files and checksums are on the [v1.0.0 Release page](https://github.com/flexitech-mm/apiro/releases/tag/v1.0.0):
+Download Apiro CLI v{{appVersion}} for your operating system. All files and checksums are on the [v{{appVersion}} Release page]({{releaseUrl}}):
 
 | Platform | Download | Launcher |
 |---|---|---|
-| Windows (x64) | [apiro-cli-1.0.0-windows-x64.zip](https://github.com/flexitech-mm/apiro/releases/download/v1.0.0/apiro-cli-1.0.0-windows-x64.zip) | `apiro.bat` |
-| macOS (Apple Silicon) | [apiro-cli-1.0.0-macos-arm64.tar.gz](https://github.com/flexitech-mm/apiro/releases/download/v1.0.0/apiro-cli-1.0.0-macos-arm64.tar.gz) | `apiro` |
-| Linux (amd64) | [apiro-cli-1.0.0-linux-amd64.tar.gz](https://github.com/flexitech-mm/apiro/releases/download/v1.0.0/apiro-cli-1.0.0-linux-amd64.tar.gz) | `apiro` |
+| Windows (x64) | [apiro-cli-{{appVersion}}-windows-x64.zip]({{cliWindowsUrl}}) | `apiro.exe` |
+| macOS (Apple Silicon) | [apiro-cli-{{appVersion}}-macos-arm64.tar.gz]({{cliMacosUrl}}) | `apiro` |
+| Linux (amd64) | [apiro-cli-{{appVersion}}-linux-amd64.tar.gz]({{cliLinuxUrl}}) | `apiro` |
 
 1. Download and unpack the archive for your operating system.
-2. Add the extracted `apiro-cli-1.0.0` directory to your `PATH` so `apiro` is available anywhere.
+2. Add the extracted `apiro-cli-{{appVersion}}` directory to your `PATH` so `apiro` is available anywhere.
 3. Verify the installation:
 
 ```

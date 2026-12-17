@@ -27,6 +27,17 @@ public class DocsController {
         return "redirect:/docs/" + catalog.pages().get(0).slug();
     }
 
+    @GetMapping("/docs/v1")
+    public String versionedIndex() {
+        return index();
+    }
+
+    @GetMapping("/docs/v1/{slug}")
+    public String versionedPage(@PathVariable("slug") String slug) {
+        DocPage page = catalog.find(slug).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        return "redirect:/docs/" + page.slug();
+    }
+
     @GetMapping("/docs/{slug}")
     public String page(@PathVariable("slug") String slug, Model model) {
         DocPage page = catalog.find(slug).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));

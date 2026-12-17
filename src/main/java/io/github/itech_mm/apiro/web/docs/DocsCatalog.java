@@ -18,6 +18,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.regex.Matcher;
+import io.github.itech_mm.apiro.web.site.SiteProperties;
 import java.util.regex.Pattern;
 import jakarta.servlet.ServletContext;
 import javax.imageio.ImageIO;
@@ -61,24 +62,31 @@ public class DocsCatalog {
     private final List<DocPage> pages;
 
     public DocsCatalog(DocsProperties properties) {
-        this(properties, "");
+        this(properties, "", null);
     }
 
     public DocsCatalog(DocsProperties properties, String contextPath) {
+        this(properties, contextPath, null);
+    }
+
+    public DocsCatalog(DocsProperties properties, String contextPath, SiteProperties siteProperties) {
         String normalizedContextPath = normalizeContextPath(contextPath);
         List<Extension> extensions = List.of(TablesExtension.create());
         Parser parser = Parser.builder().extensions(extensions).build();
         TextContentRenderer text = TextContentRenderer.builder().extensions(extensions).build();
         this.pages = properties.pages().stream()
-                .map(name -> load(name, parser, text, extensions, normalizedContextPath))
+                .map(name -> load(name, parser, text, extensions, normalizedContextPath, siteProperties))
                 .toList();
     }
 
     @Autowired
     public DocsCatalog(DocsProperties properties,
             ObjectProvider<ServletContext> servletContextProvider,
-            @Value("${server.servlet.context-path:}") String configuredContextPath) {
-        this(properties, resolveContextPath(servletContextProvider.getIfAvailable(), configuredContextPath));
+            @Value("${server.servlet.context-path:}") String configuredContextPath,
+            ObjectProvider<SiteProperties> sitePropertiesProvider) {
+        this(properties,
+                resolveContextPath(servletContextProvider.getIfAvailable(), configuredContextPath),
+                sitePropertiesProvider.getIfAvailable());
     }
 
     private static String resolveContextPath(ServletContext servletContext, String configuredContextPath) {
@@ -164,14 +172,15 @@ public class DocsCatalog {
     }
 
     private static DocPage load(String name, Parser parser, TextContentRenderer text, List<Extension> extensions,
-            String contextPath) {
+            String contextPath, SiteProperties siteProperties) {
         String raw;
         try {
             raw = new ClassPathResource("docs/" + name + ".md").getContentAsString(StandardCharsets.UTF_8);
         } catch (IOException e) {
             throw new UncheckedIOException("Missing documentation file docs/" + name + ".md", e);
         }
-        Node document = parser.parse(COMMENT.matcher(raw).replaceAll(""));
+        String markdown = applySitePlaceholders(COMMENT.matcher(raw).replaceAll(""), siteProperties);
+        Node document = parser.parse(markdown);
 
         Map<Node, String> ids = new IdentityHashMap<>();
         Map<String, Integer> used = new HashMap<>();
@@ -306,6 +315,47 @@ public class DocsCatalog {
         } catch (IOException | NoSuchAlgorithmException e) {
             attributes.put("src", withContextPath(contextPath, src));
         }
+    }
+
+    private static String applySitePlaceholders(String markdown, SiteProperties site) {
+        String appVersion = site != null && hasText(site.appVersion()) ? site.appVersion().trim() : "1.0.1";
+        String releaseUrl = site != null && hasText(site.releaseUrl())
+                ? site.releaseUrl().trim()
+                : "https://github.com/flexitech-mm/apiro/releases/tag/v" + appVersion;
+        String sdkVersion = site != null && hasText(site.sdkVersion()) ? site.sdkVersion().trim() : "1.0.1";
+        SiteProperties.Downloads downloads = site != null ? site.downloads() : null;
+        String desktopWin = downloads != null && hasText(downloads.desktopWindowsUrl())
+                ? downloads.desktopWindowsUrl().trim()
+                : "https://github.com/flexitech-mm/apiro/releases/download/v" + appVersion + "/Apiro-" + appVersion + "-windows-x64.msi";
+        String desktopMac = downloads != null && hasText(downloads.desktopMacosUrl())
+                ? downloads.desktopMacosUrl().trim()
+                : "https://github.com/flexitech-mm/apiro/releases/download/v" + appVersion + "/Apiro-" + appVersion + "-macos-arm64.dmg";
+        String desktopLinux = downloads != null && hasText(downloads.desktopLinuxUrl())
+                ? downloads.desktopLinuxUrl().trim()
+                : "https://github.com/flexitech-mm/apiro/releases/download/v" + appVersion + "/Apiro-" + appVersion + "-linux-amd64.deb";
+        String cliWin = downloads != null && hasText(downloads.cliWindowsUrl())
+                ? downloads.cliWindowsUrl().trim()
+                : "https://github.com/flexitech-mm/apiro/releases/download/v" + appVersion + "/apiro-cli-" + appVersion + "-windows-x64.zip";
+        String cliMac = downloads != null && hasText(downloads.cliMacosUrl())
+                ? downloads.cliMacosUrl().trim()
+                : "https://github.com/flexitech-mm/apiro/releases/download/v" + appVersion + "/apiro-cli-" + appVersion + "-macos-arm64.tar.gz";
+        String cliLinux = downloads != null && hasText(downloads.cliLinuxUrl())
+                ? downloads.cliLinuxUrl().trim()
+                : "https://github.com/flexitech-mm/apiro/releases/download/v" + appVersion + "/apiro-cli-" + appVersion + "-linux-amd64.tar.gz";
+        return markdown
+                .replace("{{appVersion}}", appVersion)
+                .replace("{{releaseUrl}}", releaseUrl)
+                .replace("{{sdkVersion}}", sdkVersion)
+                .replace("{{desktopWindowsUrl}}", desktopWin)
+                .replace("{{desktopMacosUrl}}", desktopMac)
+                .replace("{{desktopLinuxUrl}}", desktopLinux)
+                .replace("{{cliWindowsUrl}}", cliWin)
+                .replace("{{cliMacosUrl}}", cliMac)
+                .replace("{{cliLinuxUrl}}", cliLinux);
+    }
+
+    private static boolean hasText(String value) {
+        return value != null && !value.isBlank();
     }
 
     private static String normalizeContextPath(String contextPath) {

@@ -33,17 +33,17 @@ Use Apiro Desktop to send requests to your application, mock its responses (in t
 ## Requirements
 
 - Windows (x64), macOS (Apple Silicon), or Linux (amd64)
-- Native v1.0.0 desktop installers include a bundled Java runtime (no separate Java installation is required)
+- Native v{{appVersion}} desktop installers include a bundled Java runtime (no separate Java installation is required)
 
 ## Install
 
-Download Apiro Desktop v1.0.0 for your operating system. All files and checksums are on the [v1.0.0 Release page](https://github.com/flexitech-mm/apiro/releases/tag/v1.0.0):
+Download Apiro Desktop v{{appVersion}} for your operating system. All files and checksums are on the [v{{appVersion}} Release page]({{releaseUrl}}):
 
 | Platform | Download | Notes |
 |---|---|---|
-| Windows (x64) | [Apiro-1.0.0-windows-x64.msi](https://github.com/flexitech-mm/apiro/releases/download/v1.0.0/Apiro-1.0.0-windows-x64.msi) | Native installer with bundled Java runtime |
-| macOS (Apple Silicon) | [Apiro-1.0.0-macos-arm64.dmg](https://github.com/flexitech-mm/apiro/releases/download/v1.0.0/Apiro-1.0.0-macos-arm64.dmg) | Drag **Apiro** into **Applications** |
-| Linux (amd64) | [Apiro-1.0.0-linux-amd64.deb](https://github.com/flexitech-mm/apiro/releases/download/v1.0.0/Apiro-1.0.0-linux-amd64.deb) | Debian / Ubuntu package with bundled runtime |
+| Windows (x64) | [Apiro-{{appVersion}}-windows-x64.msi]({{desktopWindowsUrl}}) | Native installer with bundled Java runtime |
+| macOS (Apple Silicon) | [Apiro-{{appVersion}}-macos-arm64.dmg]({{desktopMacosUrl}}) | Drag **Apiro** into **Applications** |
+| Linux (amd64) | [Apiro-{{appVersion}}-linux-amd64.deb]({{desktopLinuxUrl}}) | Debian / Ubuntu package with bundled runtime |
 
 To verify your download against `SHA256SUMS.txt` from the release page:
 
@@ -54,7 +54,7 @@ shasum -a 256 -c SHA256SUMS.txt --ignore-missing
 
 ```powershell
 # Windows (PowerShell)
-Get-FileHash .\Apiro-1.0.0-windows-x64.msi -Algorithm SHA256
+Get-FileHash .\Apiro-{{appVersion}}-windows-x64.msi -Algorithm SHA256
 ```
 
 ## Quick start
