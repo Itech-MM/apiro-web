@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Plugins - Apiro', 'Download official dark and light theme, icon pack, and bundled font plugins for Apiro Desktop.')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main id="content" class="plugins-page">
+    <section class="plugins-hero">
+        <div class="wrap">
+            <p class="plugins-eyebrow">Apiro Desktop &middot; UI Plugins</p>
+            <h1>Theme, Icon &amp; Font Plugins</h1>
+            <p class="plugins-lead">Clean dark &amp; light themes, 38 custom vector icons, and bundled typography ready for Apiro Desktop. Pick a plugin below to preview its colors, JSON syntax highlighting, and icon pack, then download the <code>.zip</code> or copy its direct URL.</p>
+        </div>
+    </section>
+
+    <section class="plugins-workspace">
+        <div class="wrap plugins-stack">
+            <div class="plugins-empty" th:if="${#lists.isEmpty(plugins)}">
+                <h2>No plugin archives found</h2>
+                <p>Place plugin <code>.zip</code> bundles under <code>src/main/resources/static/plugins/</code> to list them here.</p>
+            </div>
+
+            <div class="plugins-catalog" role="tablist" aria-label="Available Apiro plugins" th:unless="${#lists.isEmpty(plugins)}">
+                <button type="button"
+                        role="tab"
+                        th:each="plugin : ${plugins}"
+                        th:id="'plugin-tab-' + ${plugin.id()}"
+                        th:attr="data-plugin-tab=${plugin.id()},aria-selected=${active != null and plugin.id() == active.id()},aria-controls='plugin-panel-' + ${plugin.id()}"
+                        th:class="'plugin-card' + (${active != null and plugin.id() == active.id()} ? ' is-active' : '')">
+                    <div class="plugin-card-top">
+                        <div>
+                            <span class="plugin-card-name" th:text="${plugin.name()}">Monolith Modern</span>
+                            <span class="plugin-card-id"><code>[[${plugin.id()}]]</code> &middot; v[[${plugin.version()}]]</span>
+                        </div>
+                        <span class="plugin-card-size" th:text="${plugin.formattedSize()}">261.7 KB</span>
+                    </div>
+                    <p class="plugin-card-desc" th:text="${plugin.description()}">Clean theme plugin.</p>
+                    <div class="plugin-card-foot">
+                        <span class="plugin-card-fonts" th:if="${!plugin.fontsLabel().isEmpty()}" th:text="${plugin.fontsLabel()}">Geist / Geist Mono</span>
+                        <span class="plugin-card-dots" aria-hidden="true">
+                            <span class="swatch-dot" th:style="'background:' + ${plugin.darkTheme().background()}" title="Dark surface"></span>
+                            <span class="swatch-dot" th:style="'background:' + ${plugin.darkTheme().primary()}" title="Dark primary"></span>
+                            <span class="swatch-dot" th:style="'background:' + ${plugin.lightTheme().background()}" title="Light surface"></span>
+                            <span class="swatch-dot" th:style="'background:' + ${plugin.lightTheme().tokenKey()}" title="JSON key"></span>
+                            <span class="swatch-dot" th:style="'background:' + ${plugin.lightTheme().tokenString()}" title="JSON string"></span>
+                        </span>
+                    </div>
+                </button>
+            </div>
+
+            <div class="plugins-details" th:unless="${#lists.isEmpty(plugins)}">
+                <article class="plugin-detail-panel"
+                         role="tabpanel"
+                         th:each="plugin : ${plugins}"
+                         th:id="'plugin-panel-' + ${plugin.id()}"
+                         th:attr="data-plugin-panel=${plugin.id()},aria-labelledby='plugin-tab-' + ${plugin.id()}"
+                         th:hidden="${active == null or plugin.id() != active.id()}">
+
+                    <div class="plugin-hero-card">
+                        <div class="plugin-hero-head">
+                            <div class="plugin-hero-copy">
+                                <p class="plugin-meta-line">
+                                    <span>[[${plugin.id()}]]</span>
+                                    <span>&middot;</span>
+                                    <span>v[[${plugin.version()}]]</span>
+                                    <span>&middot;</span>
+                                    <span>[[${plugin.formattedSize()}]]</span>
+                                    <span>&middot;</span>
+                                    <span>[[${plugin.icons().size()}]] Icons</span>
+                                    <span>&middot;</span>
+                                    <span>2 Themes</span>
+                                    <span th:if="${!plugin.fontFamilies().isEmpty()}">&middot; [[${plugin.fontFamilies().size()}]] Fonts</span>
+                                </p>
+                                <h2 th:text="${plugin.name()}">Monolith Modern</h2>
+                                <p class="plugin-detail-desc" th:text="${plugin.description()}">Description</p>
+                            </div>
+                            <a class="button plugin-download-btn"
+                               th:href="@{/plugins/{file}(file=${plugin.filename()})}"
+                               download>
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M12 4v11"/>
+                                    <path d="M7.5 11.5 12 16l4.5-4.5"/>
+                                    <path d="M4 19h16"/>
+                                </svg>
+                                Download [[${plugin.filename()}]]
+                            </a>
+                        </div>
+
+                        <div class="plugin-direct-bar">
+                            <span class="plugin-direct-label">Direct URL</span>
+                            <code class="plugin-direct-url"
+                                  data-direct-url
+                                  th:attr="data-direct-path=@{/plugins/} + ${plugin.filename()}"
+                                  th:text="@{/plugins/} + ${plugin.filename()}">/apiro/plugins/monolith-modern-plugin.zip</code>
+                            <button type="button"
+                                    class="copy-url-btn"
+                                    data-copy-url
+                                    th:attr="aria-label='Copy direct link for ' + ${plugin.filename()}">
+                                Copy link
+                            </button>
+                        </div>
+
+                        <p class="plugin-install-note">
+                            Click <strong>Download [[${plugin.filename()}]]</strong> or copy the direct link above and paste/upload it in Apiro Desktop under
+                            <code>Settings &rarr; Plugins &rarr; Upload</code>, or extract into
+                            <code>~/.apiro/plugins/[[${plugin.id()}]]/</code> and click <strong>Reload</strong>.
+                        </p>
+                    </div>
+
+                    <div class="plugin-preview-card" data-preview-surface="dark">
+                        <div class="plugin-preview-head">
+                            <div>
+                                <h3>Theme, Icon Pack &amp; Font Preview</h3>
+                                <p>
+                                    [[${plugin.icons().size()}]] JavaFX <code>-fx-shape</code> vector paths verified on a 24&times;24 grid with <code>nonzero</code> winding.
+                                </p>
+                            </div>
+                            <div class="plugin-preview-badges">
+                                <span class="swatch-pill"
+                                      th:style="'background:' + ${plugin.darkTheme().background()} + ';color:' + ${plugin.darkTheme().primary()} + ';border-color:' + ${plugin.darkTheme().borderBase()}">
+                                    Dark &middot; [[${plugin.darkTheme().primary()}]]
+                                </span>
+                                <span class="swatch-pill"
+                                      th:style="'background:' + ${plugin.lightTheme().background()} + ';color:' + ${plugin.lightTheme().primary()} + ';border-color:' + ${plugin.lightTheme().borderBase()}">
+                                    Light &middot; [[${plugin.lightTheme().primary()}]]
+                                </span>
+                                <span class="font-pill" th:if="${!plugin.fontsLabel().isEmpty()}">
+                                    Fonts &middot; [[${plugin.fontsLabel()}]]
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="plugin-syntax-grid">
+                            <div class="plugin-syntax-card"
+                                 th:each="themeEntry : ${plugin.themes()}"
+                                 th:style="'background:' + ${themeEntry.editorBackground()} + ';border-color:' + ${themeEntry.borderBase()} + ';color:' + ${themeEntry.tokenPunctuation()}">
+                                <div class="plugin-syntax-head" th:style="'color:' + ${themeEntry.muted()}">
+                                    <span th:text="${themeEntry.name()}">Monolith Noir</span>
+                                    <span th:text="${themeEntry.base()}">dark</span>
+                                </div>
+                                <div class="plugin-syntax-code">
+                                    <div><span>{</span></div>
+                                    <div class="indent"><span th:style="'color:' + ${themeEntry.tokenKey()}">"service"</span><span>: </span><span th:style="'color:' + ${themeEntry.tokenString()}">"apiro-gateway"</span><span>,</span></div>
+                                    <div class="indent"><span th:style="'color:' + ${themeEntry.tokenKey()}">"latencyMs"</span><span>: </span><span th:style="'color:' + ${themeEntry.tokenNumber()}">28</span><span>,</span></div>
+                                    <div class="indent"><span th:style="'color:' + ${themeEntry.tokenKey()}">"ok"</span><span>: </span><span th:style="'color:' + ${themeEntry.tokenKeyword()}">true</span></div>
+                                    <div><span>}</span></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="plugin-icons-toolbar">
+                            <span class="plugin-icons-title">Icon Pack: <strong>[[${plugin.iconPackName()}]]</strong> (<code>[[${plugin.iconPackId()}]]</code>)</span>
+                            <button type="button" class="surface-toggle-btn" data-icon-surface-toggle>
+                                Switch to Light preview
+                            </button>
+                        </div>
+
+                        <div class="plugin-icons-grid"
+                             th:attr="data-dark-surface=${plugin.darkTheme().surface()},data-dark-color=${plugin.darkTheme().primary()},data-dark-label=${plugin.darkTheme().textSecondary()},data-dark-border=${plugin.darkTheme().borderBase()},data-light-surface=${plugin.lightTheme().surface()},data-light-color=${plugin.lightTheme().primary()},data-light-label=${plugin.lightTheme().textSecondary()},data-light-border=${plugin.lightTheme().borderBase()}">
+                            <div class="plugin-icon-tile"
+                                 th:each="icon : ${plugin.icons()}"
+                                 th:style="'background:' + ${plugin.darkTheme().surface()} + ';border-color:' + ${plugin.darkTheme().borderBase()}">
+                                <svg viewBox="0 0 24 24"
+                                     class="plugin-icon-svg"
+                                     th:style="'color:' + ${plugin.darkTheme().primary()}"
+                                     th:attr="aria-label=${icon.key}">
+                                    <path th:attr="d=${icon.value}" fill="currentColor" fill-rule="nonzero"/>
+                                </svg>
+                                <span class="plugin-icon-name"
+                                      th:style="'color:' + ${plugin.darkTheme().textSecondary()}"
+                                      th:text="${icon.key}">play</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="plugin-files-card">
+                        <h3>Archive Contents ([[${plugin.archiveFiles().size()}]])</h3>
+                        <ul class="plugin-files-list">
+                            <li th:each="file : ${plugin.archiveFiles()}">
+                                <code th:text="${file}">monolith.modern/plugin.json</code>
+                            </li>
+                        </ul>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
