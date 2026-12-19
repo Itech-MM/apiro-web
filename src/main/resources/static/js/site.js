@@ -48,7 +48,16 @@
             panels.forEach(function (panel) {
                 if (panel.getAttribute('data-panel') === tabId) {
                     panel.removeAttribute('hidden');
+                    var vid = panel.querySelector('video');
+                    if (vid && vid.play && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                        vid.currentTime = 0;
+                        vid.play().catch(function () {});
+                    }
                 } else {
+                    var hiddenVid = panel.querySelector('video');
+                    if (hiddenVid && hiddenVid.pause) {
+                        hiddenVid.pause();
+                    }
                     panel.setAttribute('hidden', '');
                 }
             });
@@ -474,6 +483,41 @@
                     activate(id, true);
                 }
             });
+        });
+    })();
+
+    (function initHeroSizing() {
+        var header = document.querySelector('.site-header');
+        if (!header) {
+            return;
+        }
+        function syncHeaderHeight() {
+            var h = Math.ceil(header.getBoundingClientRect().height);
+            if (h > 0) {
+                document.documentElement.style.setProperty('--header-h', h + 'px');
+            }
+        }
+        syncHeaderHeight();
+        window.addEventListener('resize', syncHeaderHeight);
+    })();
+
+    (function initHeroBackgroundVideo() {
+        var bgVideo = document.querySelector('.hero-bg-video');
+        if (!bgVideo) {
+            return;
+        }
+        var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduceMotion) {
+            bgVideo.removeAttribute('autoplay');
+            bgVideo.pause();
+            return;
+        }
+        document.addEventListener('visibilitychange', function () {
+            if (document.hidden) {
+                bgVideo.pause();
+            } else {
+                bgVideo.play().catch(function () {});
+            }
         });
     })();
 })();

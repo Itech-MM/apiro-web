@@ -6,7 +6,10 @@
 <main id="content">
     <section class="hero">
         <div class="hero-backdrop" aria-hidden="true">
-            <img class="hero-bg-image" th:src="@{/images/hero-section-bg.png}" fetchpriority="high" decoding="async" alt="">
+            <video class="hero-bg-video"
+                   th:src="@{/videos/apiro-showcase.mp4}"
+                   autoplay muted loop playsinline preload="metadata"
+                   tabindex="-1"></video>
             <div class="hero-scrim"></div>
             <div class="hero-spotlights" data-hero-spotlights></div>
         </div>
@@ -124,7 +127,7 @@
                         <a class="text-link" th:href="@{/docs/desktop}">Read desktop workspace docs &rarr;</a>
                     </div>
                     <figure class="shot">
-                        <img th:src="@{/images/desktop/home-main-window.png}" width="1279" height="673" loading="lazy" decoding="async" alt="Apiro Desktop main window with request tree, active editor, Before send / After response toolbar, and response panel">
+                        <video th:src="@{/videos/apiro-tab-switch-run.mp4}" th:poster="@{/images/desktop/home-main-window.png}" width="1918" height="1008" autoplay muted loop playsinline preload="metadata" aria-label="Apiro Desktop tab switching and live GET request execution"></video>
                     </figure>
                 </div>
 
@@ -156,7 +159,7 @@
                         <a class="text-link" th:href="@{/docs/desktop#scenarios}">Read scenario docs &rarr;</a>
                     </div>
                     <figure class="shot">
-                        <img th:src="@{/images/desktop/home-scenario.png}" width="1279" height="673" loading="lazy" decoding="async" alt="Scenario in diagram view with connected steps and conditional branches">
+                        <video th:src="@{/videos/apiro-scenario-run.mp4}" th:poster="@{/images/desktop/home-scenario.png}" width="1918" height="1008" autoplay muted loop playsinline preload="metadata" aria-label="Apiro Desktop visual scenario diagram executing Order Lifecycle"></video>
                     </figure>
                 </div>
 
