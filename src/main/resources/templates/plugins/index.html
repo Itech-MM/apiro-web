@@ -8,46 +8,110 @@
         <div class="wrap">
             <p class="plugins-eyebrow">Apiro Desktop &middot; UI Plugins</p>
             <h1>Theme, Icon &amp; Font Plugins</h1>
-            <p class="plugins-lead">Clean dark &amp; light themes, 38 custom vector icons, and bundled typography ready for Apiro Desktop. Pick a plugin below to preview its colors, JSON syntax highlighting, and icon pack, then download the <code>.zip</code> or copy its direct URL.</p>
+            <p class="plugins-lead">Clean dark &amp; light themes, 38 custom vector icons, and bundled typography ready for Apiro Desktop. Search or pick a plugin below to preview its colors, JSON syntax highlighting, and icon pack, then download the <code>.zip</code> or copy its direct URL.</p>
         </div>
     </section>
 
     <section class="plugins-workspace">
-        <div class="wrap plugins-stack">
+        <div class="wrap plugins-stack" data-plugins-stack data-mobile-view="list">
             <div class="plugins-empty" th:if="${#lists.isEmpty(plugins)}">
                 <h2>No plugin archives found</h2>
                 <p>Place plugin <code>.zip</code> bundles under <code>src/main/resources/static/plugins/</code> to list them here.</p>
             </div>
 
-            <div class="plugins-catalog" role="tablist" aria-label="Available Apiro plugins" th:unless="${#lists.isEmpty(plugins)}">
-                <button type="button"
-                        role="tab"
-                        th:each="plugin : ${plugins}"
-                        th:id="'plugin-tab-' + ${plugin.id()}"
-                        th:attr="data-plugin-tab=${plugin.id()},aria-selected=${active != null and plugin.id() == active.id()},aria-controls='plugin-panel-' + ${plugin.id()}"
-                        th:class="'plugin-card' + (${active != null and plugin.id() == active.id()} ? ' is-active' : '')">
-                    <div class="plugin-card-top">
-                        <div>
-                            <span class="plugin-card-name" th:text="${plugin.name()}">Monolith Modern</span>
-                            <span class="plugin-card-id"><code>[[${plugin.id()}]]</code> &middot; v[[${plugin.version()}]]</span>
-                        </div>
-                        <span class="plugin-card-size" th:text="${plugin.formattedSize()}">261.7 KB</span>
+            <aside class="plugins-sidebar" aria-label="Plugin library" th:unless="${#lists.isEmpty(plugins)}">
+                <form class="plugins-search-form" th:action="@{/plugins}" method="get" role="search" data-plugins-search-form>
+                    <label class="visually-hidden" for="plugins-search">Search plugins</label>
+                    <div class="plugins-search-wrap">
+                        <svg class="plugins-search-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <circle cx="11" cy="11" r="7"/>
+                            <path d="m20 20-3.5-3.5"/>
+                        </svg>
+                        <input id="plugins-search"
+                               type="search"
+                               name="q"
+                               class="plugins-search-input"
+                               th:value="${query}"
+                               placeholder="Search name, ID, theme, or font…"
+                               autocomplete="off"
+                               spellcheck="false"
+                               maxlength="100"
+                               data-plugins-search>
+                        <button type="button"
+                                class="plugins-search-clear"
+                                data-plugins-clear
+                                aria-label="Clear search"
+                                th:hidden="${query == null or query.isEmpty()}">
+                            &times;
+                        </button>
                     </div>
-                    <p class="plugin-card-desc" th:text="${plugin.description()}">Clean theme plugin.</p>
-                    <div class="plugin-card-foot">
-                        <span class="plugin-card-fonts" th:if="${!plugin.fontsLabel().isEmpty()}" th:text="${plugin.fontsLabel()}">Geist / Geist Mono</span>
-                        <span class="plugin-card-dots" aria-hidden="true">
-                            <span class="swatch-dot" th:style="'background:' + ${plugin.darkTheme().background()}" title="Dark surface"></span>
-                            <span class="swatch-dot" th:style="'background:' + ${plugin.darkTheme().primary()}" title="Dark primary"></span>
-                            <span class="swatch-dot" th:style="'background:' + ${plugin.lightTheme().background()}" title="Light surface"></span>
-                            <span class="swatch-dot" th:style="'background:' + ${plugin.lightTheme().tokenKey()}" title="JSON key"></span>
-                            <span class="swatch-dot" th:style="'background:' + ${plugin.lightTheme().tokenString()}" title="JSON string"></span>
-                        </span>
-                    </div>
-                </button>
-            </div>
+                </form>
 
-            <div class="plugins-details" th:unless="${#lists.isEmpty(plugins)}">
+                <div class="plugins-status-row">
+                    <span class="plugins-count" data-plugins-count th:attr="data-total=${plugins.size()}">
+                        Showing [[${plugins.size()}]] of [[${plugins.size()}]] plugins
+                    </span>
+                    <button type="button"
+                            class="plugins-reset-link"
+                            data-plugins-reset
+                            th:hidden="${query == null or query.isEmpty()}">
+                        Reset
+                    </button>
+                </div>
+
+                <div class="plugins-catalog" role="tablist" aria-label="Available Apiro plugins" data-plugins-catalog>
+                    <button type="button"
+                            role="tab"
+                            th:each="plugin : ${plugins}"
+                            th:id="'plugin-tab-' + ${plugin.id()}"
+                            th:attr="data-plugin-tab=${plugin.id()},data-plugin-search=${plugin.searchText()},aria-selected=${active != null and plugin.id() == active.id()},aria-controls='plugin-panel-' + ${plugin.id()}"
+                            th:class="'plugin-card' + (${active != null and plugin.id() == active.id()} ? ' is-active' : '')">
+                        <div class="plugin-card-top">
+                            <div>
+                                <span class="plugin-card-name" th:text="${plugin.name()}">Monolith Modern</span>
+                                <span class="plugin-card-id"><code>[[${plugin.id()}]]</code> &middot; v[[${plugin.version()}]]</span>
+                            </div>
+                            <span class="plugin-card-size" th:text="${plugin.formattedSize()}">261.7 KB</span>
+                        </div>
+                        <p class="plugin-card-desc" th:text="${plugin.description()}">Clean theme plugin.</p>
+                        <div class="plugin-card-foot">
+                            <span class="plugin-card-fonts" th:if="${!plugin.fontsLabel().isEmpty()}" th:text="${plugin.fontsLabel()}">Geist / Geist Mono</span>
+                            <span class="plugin-card-dots" aria-hidden="true">
+                                <span class="swatch-dot" th:style="'background:' + ${plugin.darkTheme().background()}" title="Dark surface"></span>
+                                <span class="swatch-dot" th:style="'background:' + ${plugin.darkTheme().primary()}" title="Dark primary"></span>
+                                <span class="swatch-dot" th:style="'background:' + ${plugin.lightTheme().background()}" title="Light surface"></span>
+                                <span class="swatch-dot" th:style="'background:' + ${plugin.lightTheme().tokenKey()}" title="JSON key"></span>
+                                <span class="swatch-dot" th:style="'background:' + ${plugin.lightTheme().tokenString()}" title="JSON string"></span>
+                            </span>
+                        </div>
+                    </button>
+                </div>
+
+                <div class="plugins-no-results" data-plugins-empty hidden>
+                    <p>No plugins match "<span data-plugins-empty-query></span>".</p>
+                    <button type="button" class="surface-toggle-btn" data-plugins-reset>Clear search</button>
+                </div>
+
+                <button type="button" class="plugins-more-btn" data-plugins-more hidden>
+                    Show more plugins
+                </button>
+            </aside>
+
+            <div class="plugins-details" data-plugins-details th:unless="${#lists.isEmpty(plugins)}">
+                <div class="plugins-mobile-bar">
+                    <button type="button" class="plugins-back-btn" data-plugins-back>
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M15 18l-6-6 6-6"/>
+                        </svg>
+                        All plugins
+                    </button>
+                </div>
+                <div class="plugins-empty plugins-details-empty" data-plugins-details-empty hidden>
+                    <h2>No matching plugin selected</h2>
+                    <p>Try another keyword like a theme name, plugin ID, or font family, or clear your search to browse all plugins.</p>
+                    <button type="button" class="button secondary" data-plugins-reset>Clear search</button>
+                </div>
+
                 <article class="plugin-detail-panel"
                          role="tabpanel"
                          th:each="plugin : ${plugins}"
