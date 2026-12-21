@@ -60,6 +60,7 @@ Get-FileHash .\Apiro-{{appVersion}}-windows-x64.msi -Algorithm SHA256
 > **First launch on macOS & Windows:** Installers are not yet Apple/Microsoft code-signed, so your OS may show a security prompt:
 > - **macOS:** Drag **Apiro** into **Applications**. If macOS shows *"Apiro Not Opened / Apple could not verify..."*, click **Done**, then open **System Settings → Privacy & Security → Open Anyway** (or run `xattr -cr /Applications/Apiro.app` in Terminal).
 > - **Windows:** If Microsoft Defender SmartScreen prompts, click **More info → Run anyway**.
+> - **Windows installer location:** Starting after v1.0.1, the Windows installer installs per-user by default under `%LOCALAPPDATA%` without a directory chooser. Your projects, settings, and history stay in your user profile. If upgrading from an older per-machine install in `Program Files`, uninstall the older copy so you don't have two shortcuts.
 
 ## Quick start
 
@@ -158,6 +159,8 @@ Open **File -> Project Doctor...** (or run **Project Doctor...** from the Comman
 - Missing `${baseUrl}` value
 - Empty or unset auth and secret variables (`token`, `apiKey`, `password`, etc.)
 - Unresolved `${...}` variable references across requests, folders and project defaults
+- Invalid JSON or XML request bodies and broken scenario body overrides
+- Missing upload files referenced by multipart or binary request bodies
 - Shadowed mock rules
 
 If you open a project with a missing `baseUrl` or unset auth secrets, **Project Doctor** opens by itself. Fill in the values there and click **Apply Fixes**, or go to **Mocks** to fix shadowed rules. Each issue also shows the matching `apiro` CLI fix command.
@@ -171,9 +174,9 @@ A request has a method, a URL and these sections:
 | Part | What it is |
 |---|---|
 | Params | Query parameters with per-row enable switches |
-| Headers | Request headers with per-row enable switches |
+| Headers | Request headers with per-row enable switches and header name/value autocomplete |
 | Authorization | Inherit from folder or project, None, Basic, Bearer or API key |
-| Body | None, JSON, XML, Text, HTML, Form, Multipart (fields and files) or Binary |
+| Body | None, JSON, XML, Text, HTML, Form, Multipart (fields and files) or Binary — with formatting, live validation, and `${variable}` references (including XML) |
 | Settings | Connect/socket timeouts, redirects, proxy and TLS verification for this request |
 
 Send with **Ctrl+Enter** (**Cmd+Enter** on macOS). Whenever the URL contains variables, a live **URL preview bar** below the URL field shows the resolved address (`→`) with a **Copy preview** button. If a variable is missing, the bar shows `!` and a shortcut to **Variables** in Quick Settings.
@@ -374,7 +377,7 @@ A scenario runs requests in order and passes values from one step to the next, s
 
 1. Create a scenario manually, select runs in **History -> Create Scenario**, or import suggested scenarios from a manifest.
 2. Choose **Add step** or drag requests from the tree into the scenario.
-3. Switch between **List** and **Diagram** views (with **Undo** / **Redo**, zoom, auto-arrange, and grid/snap toggles). In Diagram view, drag steps to arrange the flow and draw conditional branches.
+3. Switch between **List** and **Diagram** views (with **Undo** / **Redo**, zoom, auto-arrange, and grid/snap toggles). In Diagram view, drag steps or nudge the active step with the arrow keys, and draw conditional branches.
 4. Select any step to configure it in the floating step inspector.
 
 ![Scenario in list view with the settings of the selected step, its extracted values and assertions](/images/desktop/desktop-scenario-steps.png)
@@ -387,7 +390,7 @@ A scenario runs requests in order and passes values from one step to the next, s
 | Delay (ms) | Waits before the step runs |
 | URL / Path override | Replaces the request URL for this step only |
 | Headers, query | Adds or replaces values for this step only |
-| Body override | Patches or replaces fields of the request body for this step only |
+| Body override | Patches or replaces fields of the request body for this step only (uses snapshot override by default) |
 | On failure | **Stop** the scenario, or **Continue** |
 
 ### Extract values from a response
@@ -419,7 +422,7 @@ Configure conditional branches between steps in Diagram or List view. Branches e
 
 ### Run a scenario over a CSV file
 
-Open **Data** to execute the scenario once per row of a `.csv` or `.tsv` file.
+Open the scenario **Data** page to manage scenario variables and execute the scenario once per row of a `.csv` or `.tsv` file. Variable data links follow direct outgoing steps and active inbound links.
 
 | Option | What it does |
 |---|---|
@@ -452,11 +455,12 @@ The project's history records every request you send and every scenario you run,
 
 ## Settings and plugins
 
-Open **Settings** from the top bar to change the app's preferences. There are five pages:
+Open **Settings** from the top bar to change the app's preferences. There are six pages:
 
 | Page | What you can change |
 |---|---|
 | General | **Theme** (including installed plugin themes), **Icon pack** (or **Theme default**), default project location, max recent projects |
+| Editor | Code editor font family/size, tab size, spaces vs. tabs, line numbers, current-line highlight, per-language formatters and custom keywords, theme-aware syntax/UI color overrides, and a syntax-highlighted **JSON (settings)** editor with live validation |
 | Requests | Default connect/socket timeouts, TLS certificate verification, cookies |
 | History | Maximum retained history entries per project |
 | Diagram | Scenario diagram grid measurement unit (`px`, `cm`, `mm`, `in`, `pt`), grid spacing, DPI and major grid interval |
@@ -464,7 +468,7 @@ Open **Settings** from the top bar to change the app's preferences. There are fi
 
 Request defaults apply whenever a project, folder or request does not override them.
 
-![Settings dialog with the general, request defaults, history, diagram and plugins pages](/images/desktop/desktop-settings.png)
+![Settings dialog with the general, editor, request defaults, history, diagram and plugins pages](/images/desktop/desktop-settings.png)
 
 To add your own themes or icon packs by hand, put the plugin folders in `~/.apiro/plugins/<plugin-id>` and click **Reload** under **Settings -> Plugins**.
 

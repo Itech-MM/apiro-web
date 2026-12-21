@@ -138,7 +138,7 @@
                         <ul class="checks">
                             <li>Requests built from Spring Boot &amp; Spring MVC routes and Bean Validation rules</li>
                             <li><strong>Contract OK / Drift</strong> checks against declared response schemas</li>
-                            <li><strong>Project Doctor</strong> flags missing <code>baseUrl</code>, unset secrets, and unresolved variables</li>
+                            <li><strong>Project Doctor</strong> flags missing <code>baseUrl</code>, unset secrets, invalid JSON/XML bodies, missing files, and shadowed mocks</li>
                         </ul>
                         <a class="text-link" th:href="@{/docs/desktop#import}">Read import &amp; sync docs &rarr;</a>
                     </div>
@@ -154,7 +154,7 @@
                         <ul class="checks">
                             <li>Scenarios built from History carry forward tokens and IDs automatically</li>
                             <li>Conditional branching with <code>all</code>, <code>any</code>, or <code>else</code> rules</li>
-                            <li>Bind <code>${columnName}</code> dataset variables with JUnit and HTML CI reports</li>
+                            <li>Manage variables &amp; CSV/TSV datasets in the <strong>Data</strong> page with JUnit and HTML CI reports</li>
                         </ul>
                         <a class="text-link" th:href="@{/docs/desktop#scenarios}">Read scenario docs &rarr;</a>
                     </div>
@@ -282,8 +282,8 @@ Summary: 2 passed, 1 warning, 0 errors</code></pre>
                 </li>
                 <li>
                     <span class="bento-index">04</span>
-                    <h3>Themes &amp; icon packs</h3>
-                    <p>Install custom color themes and icon packs from a local <code>.zip</code> archive or URL in <strong>Settings &rarr; Plugins</strong> with instant hot-reload.</p>
+                    <h3>Editor settings &amp; plugins</h3>
+                    <p>Customize fonts, indentation, language formatters, custom keywords, and syntax colors (Form or JSON), plus plugin themes and icon packs.</p>
                 </li>
             </ul>
         </div>

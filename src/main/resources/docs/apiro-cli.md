@@ -169,11 +169,13 @@ Prints the response body to standard output and prints the status line (status, 
 | `-e`, `--env <name>` | Uses the values of this environment |
 | `--var <name=value>` | Sets a variable for this send only (repeatable) |
 | `-i`, `--include` | Prints response status and headers before the body |
-| `--pretty` | Indents a JSON response |
+| `--pretty` | Indents a JSON or XML response |
 | `--json` | Prints the full result as JSON |
 | `--fail` | Exits with code `3` when status is 400 or higher |
 | `--allow-unresolved` | Sends even when some variables have no value |
 | `--mock` | Sends against the mock engine instead of the network |
+
+`apiro send` validates JSON and XML request bodies before sending and reports syntax errors early.
 
 Save a formatted response to a file:
 
@@ -335,7 +337,7 @@ apiro mock serve shop --port 9000 -e mock --cors --watch
 
 ## Diagnose project setup
 
-Run `apiro doctor` to check a project for a missing `baseUrl`, empty or unset auth secrets, unresolved `${...}` variables and shadowed mock rules. It prints a command to fix each one.
+Run `apiro doctor` to check a project for a missing `baseUrl`, empty or unset auth secrets, unresolved `${...}` variables, invalid JSON/XML bodies, missing upload files, broken scenario body overrides, and shadowed mock rules. It prints a command to fix each one.
 
 ```
 apiro doctor shop -e dev
@@ -602,7 +604,7 @@ Close a project in Apiro Desktop before modifying it with CLI commands so neithe
 | `apiro scenario list <project>` | Lists scenarios with step counts and configured datasets |
 | `apiro scenario run <project> <scenario>` | Runs a scenario (and optional CSV/TSV dataset) with JUnit/HTML/JSON reports |
 | `apiro mock list`, `show`, `enable`, `disable`, `serve` | Lists, inspects, toggles and serves project mock rules over HTTP |
-| `apiro doctor <project>` | Checks `baseUrl`, secrets, unresolved variables and shadowed mock rules |
+| `apiro doctor <project>` | Checks `baseUrl`, secrets, variables, JSON/XML bodies, upload files, body overrides and shadowed mocks |
 | `apiro env list`, `add`, `remove` | Manages environments |
 | `apiro var list`, `set`, `remove` | Manages project, environment and folder variables |
 | `apiro import <name> --from <source>` | Creates a project from an Apiro manifest, OpenAPI/Swagger JSON, or Postman JSON |
