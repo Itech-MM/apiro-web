@@ -10,6 +10,16 @@
     <meta property="og:site_name" content="Apiro">
     <meta property="og:title" th:content="${title}">
     <meta property="og:description" th:content="${description}">
+    <meta property="og:url" th:if="${canonicalUrl != null and !canonicalUrl.isEmpty()}" th:content="${canonicalUrl}">
+    <meta property="og:image" th:if="${ogImageUrl != null and !ogImageUrl.isEmpty()}" th:content="${ogImageUrl}">
+    <meta property="og:image:alt" content="Apiro Desktop API testing workspace">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" th:content="${title}">
+    <meta name="twitter:description" th:content="${description}">
+    <meta name="twitter:image" th:if="${ogImageUrl != null and !ogImageUrl.isEmpty()}" th:content="${ogImageUrl}">
+    <meta name="theme-color" content="#090d14" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+    <link rel="canonical" th:if="${canonicalUrl != null and !canonicalUrl.isEmpty()}" th:href="${canonicalUrl}">
     <link rel="icon" type="image/png" th:href="@{/images/logo-32.png}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

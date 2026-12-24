@@ -8,6 +8,7 @@
         <div class="hero-backdrop" aria-hidden="true">
             <video class="hero-bg-video"
                    th:src="@{/videos/apiro-showcase.mp4}"
+                   th:poster="@{/images/desktop/home-main-window.png}"
                    autoplay muted loop playsinline preload="metadata"
                    tabindex="-1"></video>
             <div class="hero-scrim"></div>
@@ -30,6 +31,89 @@
                     <span aria-hidden="true">&middot;</span>
                     <span>No account required</span>
                 </p>
+            </div>
+        </div>
+    </section>
+
+    <section class="repo-stats-section" aria-label="GitHub repository stats"
+             data-repo-stats
+             th:attr="data-repo-url=${site != null ? site.repositoryUrl() : 'https://github.com/flexitech-mm/apiro'}">
+        <div class="wrap">
+            <div class="repo-stats-bar">
+                <div class="repo-stats-metrics" aria-live="polite">
+                    <a class="repo-stat" data-stat-link="stars"
+                       th:href="${site != null ? site.repositoryUrl() : 'https://github.com/flexitech-mm/apiro'}"
+                       target="_blank" rel="noopener noreferrer">
+                        <span class="repo-stat-icon repo-stat-icon-star" aria-hidden="true">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M12 2.75l2.86 5.79 6.39.93-4.62 4.5 1.09 6.36L12 17.33l-5.72 3 1.09-6.36-4.62-4.5 6.39-.93z"/>
+                            </svg>
+                        </span>
+                        <span class="repo-stat-body">
+                            <span class="repo-stat-value is-loading" data-stat="stars">&mdash;</span>
+                            <span class="repo-stat-label">GitHub stars</span>
+                        </span>
+                        <span class="repo-stat-arrow" aria-hidden="true">&nearr;</span>
+                    </a>
+                    <a class="repo-stat" data-stat-link="downloads"
+                       th:href="${(site != null ? site.repositoryUrl() : 'https://github.com/flexitech-mm/apiro') + '/releases'}"
+                       target="_blank" rel="noopener noreferrer">
+                        <span class="repo-stat-icon repo-stat-icon-download" aria-hidden="true">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M12 4v11"/>
+                                <path d="M7.5 10.5L12 15l4.5-4.5"/>
+                                <path d="M5 19h14"/>
+                            </svg>
+                        </span>
+                        <span class="repo-stat-body">
+                            <span class="repo-stat-value is-loading" data-stat="downloads">&mdash;</span>
+                            <span class="repo-stat-label">Total downloads</span>
+                        </span>
+                        <span class="repo-stat-arrow" aria-hidden="true">&nearr;</span>
+                    </a>
+                    <a class="repo-stat" data-stat-link="issues"
+                       th:href="${(site != null ? site.repositoryUrl() : 'https://github.com/flexitech-mm/apiro') + '/issues'}"
+                       target="_blank" rel="noopener noreferrer">
+                        <span class="repo-stat-icon repo-stat-icon-issue" aria-hidden="true">
+                            <svg viewBox="0 0 24 24">
+                                <circle cx="12" cy="12" r="9"/>
+                                <circle cx="12" cy="12" r="2.2"/>
+                            </svg>
+                        </span>
+                        <span class="repo-stat-body">
+                            <span class="repo-stat-value is-loading" data-stat="issues">&mdash;</span>
+                            <span class="repo-stat-label">Open issues</span>
+                        </span>
+                        <span class="repo-stat-arrow" aria-hidden="true">&nearr;</span>
+                    </a>
+                </div>
+                <div class="repo-stats-cta">
+                    <div class="repo-stats-meta">
+                        <a class="repo-release-pill" data-stat-release hidden target="_blank" rel="noopener noreferrer"></a>
+                        <span class="repo-live-indicator" data-stat-meta hidden>
+                            <span class="repo-live-dot" aria-hidden="true"></span>
+                            <span data-stat-updated>Live</span>
+                        </span>
+                        <button type="button" class="repo-refresh-btn" data-stat-refresh
+                                aria-label="Refresh GitHub stats" title="Refresh live stats">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                                <path d="M3 3v5h5"/>
+                                <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+                                <path d="M16 16h5v5"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <a class="repo-star-btn" data-stat-link="star-cta"
+                       th:href="${site != null ? site.repositoryUrl() : 'https://github.com/flexitech-mm/apiro'}"
+                       target="_blank" rel="noopener noreferrer">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M12 2.75l2.86 5.79 6.39.93-4.62 4.5 1.09 6.36L12 17.33l-5.72 3 1.09-6.36-4.62-4.5 6.39-.93z"/>
+                        </svg>
+                        <span class="repo-star-label" data-star-label>Star on GitHub</span>
+                        <span class="repo-star-count" data-star-count hidden>0</span>
+                    </a>
+                </div>
             </div>
         </div>
     </section>
@@ -143,7 +227,7 @@
                         <a class="text-link" th:href="@{/docs/desktop#import}">Read import &amp; sync docs &rarr;</a>
                     </div>
                     <figure class="shot">
-					    <video th:src="@{/videos/apiro-manifest.mp4}" th:poster="@{/images/desktop/home-import.png}" width="1918" height="1008" autoplay muted loop playsinline preload="metadata" aria-label="Apiro Desktop manifest import workflow"></video>
+					    <video th:src="@{/videos/apiro-manifest.mp4}" th:poster="@{/images/desktop/home-import.png}" width="1918" height="1008" muted loop playsinline preload="none" aria-label="Apiro Desktop manifest import workflow"></video>
 					</figure>
                 </div>
 
@@ -159,7 +243,7 @@
                         <a class="text-link" th:href="@{/docs/desktop#scenarios}">Read scenario docs &rarr;</a>
                     </div>
                     <figure class="shot">
-                        <video th:src="@{/videos/apiro-scenario-run.mp4}" th:poster="@{/images/desktop/home-scenario.png}" width="1918" height="1008" autoplay muted loop playsinline preload="metadata" aria-label="Apiro Desktop visual scenario diagram executing Order Lifecycle"></video>
+                        <video th:src="@{/videos/apiro-scenario-run.mp4}" th:poster="@{/images/desktop/home-scenario.png}" width="1918" height="1008" muted loop playsinline preload="none" aria-label="Apiro Desktop visual scenario diagram executing Order Lifecycle"></video>
                     </figure>
                 </div>
 
@@ -175,7 +259,7 @@
                         <a class="text-link" th:href="@{/docs/desktop#mocks}">Read mock server docs &rarr;</a>
                     </div>
                     <figure class="shot">
-					    <video th:src="@{/videos/apiro-mock.mp4}" th:poster="@{/images/desktop/home-mocks.png}" width="1918" height="1008" autoplay muted loop playsinline preload="metadata" aria-label="Apiro Desktop mock server workflow"></video>
+					    <video th:src="@{/videos/apiro-mock.mp4}" th:poster="@{/images/desktop/home-mocks.png}" width="1918" height="1008" muted loop playsinline preload="none" aria-label="Apiro Desktop mock server workflow"></video>
 					</figure>
                 </div>
             </div>
@@ -359,21 +443,21 @@ Summary: 2 passed, 1 warning, 0 errors</code></pre>
                         <span class="download-ver">v[[${site.appVersion()}]]</span>
                     </div>
                     <div class="download-list">
-                        <a class="download-row" th:href="${site.downloads().desktopWindowsUrl()}" download>
+                        <a class="download-row" data-os="windows" th:href="${site.downloads().desktopWindowsUrl()}" download>
                             <span class="download-os">
                                 <strong>Windows (x64)</strong>
                                 <code>Apiro-[[${site.appVersion()}]]-windows-x64.msi</code>
                             </span>
                             <span class="download-cta">Download .msi</span>
                         </a>
-                        <a class="download-row" th:href="${site.downloads().desktopMacosUrl()}" download>
+                        <a class="download-row" data-os="macos" th:href="${site.downloads().desktopMacosUrl()}" download>
                             <span class="download-os">
                                 <strong>macOS (Apple Silicon)</strong>
                                 <code>Apiro-[[${site.appVersion()}]]-macos-arm64.dmg</code>
                             </span>
                             <span class="download-cta">Download .dmg</span>
                         </a>
-                        <a class="download-row" th:href="${site.downloads().desktopLinuxUrl()}" download>
+                        <a class="download-row" data-os="linux" th:href="${site.downloads().desktopLinuxUrl()}" download>
                             <span class="download-os">
                                 <strong>Linux (amd64)</strong>
                                 <code>Apiro-[[${site.appVersion()}]]-linux-amd64.deb</code>
@@ -391,21 +475,21 @@ Summary: 2 passed, 1 warning, 0 errors</code></pre>
                         <span class="download-ver">v[[${site.appVersion()}]]</span>
                     </div>
                     <div class="download-list">
-                        <a class="download-row" th:href="${site.downloads().cliWindowsUrl()}" download>
+                        <a class="download-row" data-os="windows" th:href="${site.downloads().cliWindowsUrl()}" download>
                             <span class="download-os">
                                 <strong>Windows (x64)</strong>
                                 <code>apiro-cli-[[${site.appVersion()}]]-windows-x64.zip</code>
                             </span>
                             <span class="download-cta">Download .zip</span>
                         </a>
-                        <a class="download-row" th:href="${site.downloads().cliMacosUrl()}" download>
+                        <a class="download-row" data-os="macos" th:href="${site.downloads().cliMacosUrl()}" download>
                             <span class="download-os">
                                 <strong>macOS (Apple Silicon)</strong>
                                 <code>apiro-cli-[[${site.appVersion()}]]-macos-arm64.tar.gz</code>
                             </span>
                             <span class="download-cta">Download .tar.gz</span>
                         </a>
-                        <a class="download-row" th:href="${site.downloads().cliLinuxUrl()}" download>
+                        <a class="download-row" data-os="linux" th:href="${site.downloads().cliLinuxUrl()}" download>
                             <span class="download-os">
                                 <strong>Linux (amd64)</strong>
                                 <code>apiro-cli-[[${site.appVersion()}]]-linux-amd64.tar.gz</code>
@@ -465,5 +549,6 @@ Summary: 2 passed, 1 warning, 0 errors</code></pre>
     </section>
 </main>
 <footer th:replace="~{fragments/layout :: footer}"></footer>
+<script type="application/ld+json" th:if="${appJsonLd != null and !appJsonLd.isEmpty()}" th:utext="${appJsonLd}"></script>
 </body>
 </html>

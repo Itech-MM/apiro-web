@@ -470,7 +470,7 @@ Request defaults apply whenever a project, folder or request does not override t
 
 ![Settings dialog with the general, editor, request defaults, history, diagram and plugins pages](/images/desktop/desktop-settings.png)
 
-To add your own themes or icon packs by hand, put the plugin folders in `~/.apiro/plugins/<plugin-id>` and click **Reload** under **Settings -> Plugins**.
+To add your own themes or icon packs by hand, put the plugin folders in `~/.apiro/plugins/<plugin-id>` and click **Reload** under **Settings -> Plugins**. See the [Plugin Development Guide](apiro-plugins.md) to build your own or browse ready-made bundles in the [Plugins library](/plugins).
 
 ![Settings dialog showing the Plugins tab with installed themes and icon packs](/images/desktop/desktop-plugins.png)
 

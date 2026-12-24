@@ -9,6 +9,10 @@
             <p class="plugins-eyebrow">Apiro Desktop &middot; UI Plugins</p>
             <h1>Theme, Icon &amp; Font Plugins</h1>
             <p class="plugins-lead">Clean dark &amp; light themes, 38 custom vector icons, and bundled typography ready for Apiro Desktop. Search or pick a plugin below to preview its colors, JSON syntax highlighting, and icon pack, then download the <code>.zip</code> or copy its direct URL.</p>
+            <div class="plugins-hero-actions">
+                <a class="text-link" th:href="@{/docs/plugins}">Build your own plugin &rarr;</a>
+                <a class="text-link" th:href="${site != null ? site.repositoryUrl() + '/tree/main/docs/sample-plugin' : 'https://github.com/flexitech-mm/apiro/tree/main/docs/sample-plugin'}" target="_blank" rel="noopener noreferrer">Sample plugin on GitHub &rarr;</a>
+            </div>
         </div>
     </section>
 
@@ -245,6 +249,23 @@
                         </ul>
                     </div>
                 </article>
+            </div>
+        </div>
+    </section>
+
+    <section class="closing-section plugins-author-section" id="create-plugin">
+        <div class="wrap">
+            <div class="closing-strip">
+                <div>
+                    <p class="kicker">Customize Apiro Desktop</p>
+                    <h2>Build and share your own plugin</h2>
+                    <p>Create custom light &amp; dark themes, override any of the 38 vector icons on a 24&times;24 grid, and bundle <code>.ttf</code> or <code>.otf</code> fonts declaratively with <code>plugin.json</code>&mdash;no code executes on load.</p>
+                </div>
+                <div class="actions">
+                    <a class="button" th:href="@{/docs/plugins}">Read Plugin Guide</a>
+                    <a class="button secondary" th:href="${site != null ? site.repositoryUrl() + '/tree/main/docs/sample-plugin' : 'https://github.com/flexitech-mm/apiro/tree/main/docs/sample-plugin'}" target="_blank" rel="noopener noreferrer">Sample Plugin</a>
+                    <a class="button secondary" th:href="${site != null ? site.repositoryUrl() + '/tree/main/docs/schemas' : 'https://github.com/flexitech-mm/apiro/tree/main/docs/schemas'}" target="_blank" rel="noopener noreferrer">JSON Schemas</a>
+                </div>
             </div>
         </div>
     </section>

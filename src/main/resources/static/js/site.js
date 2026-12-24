@@ -53,7 +53,12 @@
                     panel.removeAttribute('hidden');
                     var vid = panel.querySelector('video');
                     if (vid && vid.play && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-                        vid.currentTime = 0;
+                        if (vid.preload === 'none') {
+                            vid.preload = 'metadata';
+                        }
+                        if (vid.readyState > 0) {
+                            vid.currentTime = 0;
+                        }
                         vid.play().catch(function () {});
                     }
                 } else {
@@ -831,13 +836,58 @@
             bgVideo.pause();
             return;
         }
-        document.addEventListener('visibilitychange', function () {
-            if (document.hidden) {
+        var heroVisible = true;
+        function syncHeroPlayback() {
+            if (document.hidden || !heroVisible) {
                 bgVideo.pause();
             } else {
                 bgVideo.play().catch(function () {});
             }
-        });
+        }
+        if ('IntersectionObserver' in window) {
+            var heroObserver = new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
+                    heroVisible = entry.isIntersecting;
+                    syncHeroPlayback();
+                });
+            }, { threshold: 0.05 });
+            heroObserver.observe(bgVideo.closest('.hero') || bgVideo);
+        }
+        document.addEventListener('visibilitychange', syncHeroPlayback);
+    })();
+
+    (function initWorkbenchVideoVisibility() {
+        var workbench = document.getElementById('workbench');
+        if (!workbench) {
+            return;
+        }
+        var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var inView = true;
+        function syncWorkbenchVideo() {
+            var videos = workbench.querySelectorAll('video');
+            videos.forEach(function (vid) {
+                var panel = vid.closest('[data-panel]');
+                var active = panel && !panel.hasAttribute('hidden');
+                if (active && inView && !document.hidden && !reduceMotion) {
+                    if (vid.preload === 'none') {
+                        vid.preload = 'metadata';
+                    }
+                    vid.play().catch(function () {});
+                } else {
+                    vid.pause();
+                }
+            });
+        }
+        if ('IntersectionObserver' in window) {
+            var wbObserver = new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
+                    inView = entry.isIntersecting;
+                    syncWorkbenchVideo();
+                });
+            }, { threshold: 0.1 });
+            wbObserver.observe(workbench);
+        }
+        document.addEventListener('visibilitychange', syncWorkbenchVideo);
     })();
 
     (function initMobileNav() {
@@ -890,5 +940,687 @@
                 desktopMq.addListener(onChange);
             }
         }
+    })();
+
+    (function initRepoStats() {
+        var section = document.querySelector('[data-repo-stats]');
+        if (!section) {
+            return;
+        }
+        var bar = section.querySelector('.repo-stats-bar');
+        var rawUrl = section.getAttribute('data-repo-url') || '';
+        var match = rawUrl.match(/github\.com\/([^/\s]+)\/([^/\s?#]+)/i);
+        var reduceMotion = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+        function revealBar() {
+            if (bar) {
+                bar.classList.add('is-revealed');
+            }
+        }
+
+        if (!match) {
+            revealBar();
+            section.querySelectorAll('.repo-stat-value').forEach(function (el) {
+                el.classList.remove('is-loading');
+            });
+            return;
+        }
+
+        var owner = match[1];
+        var repo = match[2].replace(/\.git$/i, '');
+        var repoSlug = owner + '/' + repo;
+        var cacheKey = 'apiro-gh-stats:' + repoSlug.toLowerCase();
+        var cacheTtl = 10 * 60 * 1000;
+        var formatter = new Intl.NumberFormat();
+
+        var starsEl = section.querySelector('[data-stat="stars"]');
+        var downloadsEl = section.querySelector('[data-stat="downloads"]');
+        var issuesEl = section.querySelector('[data-stat="issues"]');
+        var starsLink = section.querySelector('[data-stat-link="stars"]');
+        var downloadsLink = section.querySelector('[data-stat-link="downloads"]');
+        var issuesLink = section.querySelector('[data-stat-link="issues"]');
+        var starCta = section.querySelector('[data-stat-link="star-cta"]');
+        var starLabel = section.querySelector('[data-star-label]');
+        var starCountEl = section.querySelector('[data-star-count]');
+        var metaEl = section.querySelector('[data-stat-meta]');
+        var updatedEl = section.querySelector('[data-stat-updated]');
+        var releaseEl = section.querySelector('[data-stat-release]');
+        var refreshBtn = section.querySelector('[data-stat-refresh]');
+
+        var pendingStats = null;
+        var pendingFromCache = false;
+        var pendingSavedAt = null;
+        var inView = false;
+        var isIntersecting = false;
+        var pendingRender = false;
+        var activeFrames = [];
+        var starResetTimer = null;
+        var spinStopTimer = null;
+
+        function cancelAnimations() {
+            while (activeFrames.length) {
+                window.cancelAnimationFrame(activeFrames.pop());
+            }
+        }
+
+        function easeOutCubic(t) {
+            return 1 - Math.pow(1 - t, 3);
+        }
+
+        function durationFor(target, fromCache) {
+            var base = fromCache ? 420 : 720;
+            if (target >= 1000) {
+                return base + 220;
+            }
+            if (target >= 100) {
+                return base + 120;
+            }
+            if (target <= 10) {
+                return Math.max(360, base - 160);
+            }
+            return base;
+        }
+
+        function animateCount(el, target, options) {
+            if (!el) {
+                return;
+            }
+            el.classList.remove('is-loading');
+            el.classList.remove('is-settled');
+            if (typeof target !== 'number' || !isFinite(target)) {
+                el.textContent = '\u2014';
+                el.removeAttribute('title');
+                return;
+            }
+            if (options && options.title) {
+                el.setAttribute('title', options.title);
+            }
+            if (reduceMotion || target === 0) {
+                el.textContent = formatter.format(target);
+                return;
+            }
+            var startDelay = (options && options.delay) || 0;
+            var duration = durationFor(target, Boolean(options && options.fromCache));
+            var startTime = null;
+            el.textContent = formatter.format(0);
+
+            function tick(now) {
+                if (startTime === null) {
+                    startTime = now + startDelay;
+                }
+                if (now < startTime) {
+                    activeFrames.push(window.requestAnimationFrame(tick));
+                    return;
+                }
+                var progress = Math.min(1, (now - startTime) / duration);
+                var value = Math.round(target * easeOutCubic(progress));
+                el.textContent = formatter.format(value);
+                if (progress < 1) {
+                    activeFrames.push(window.requestAnimationFrame(tick));
+                } else {
+                    el.textContent = formatter.format(target);
+                    if (options && options.settle) {
+                        el.classList.add('is-settled');
+                    }
+                }
+            }
+
+            activeFrames.push(window.requestAnimationFrame(tick));
+        }
+
+        function formatUpdated(savedAt) {
+            if (!savedAt) {
+                return 'Live';
+            }
+            var diffSec = Math.max(0, Math.round((Date.now() - savedAt) / 1000));
+            if (diffSec < 45) {
+                return 'Updated just now';
+            }
+            var diffMin = Math.round(diffSec / 60);
+            if (diffMin < 60) {
+                return 'Updated ' + diffMin + 'm ago';
+            }
+            return 'Live';
+        }
+
+        function renderStats(stats, fromCache, savedAt) {
+            cancelAnimations();
+            var baseUrl = stats && stats.htmlUrl ? stats.htmlUrl : 'https://github.com/' + repoSlug;
+            if (starsLink) {
+                starsLink.href = baseUrl;
+            }
+            if (downloadsLink) {
+                downloadsLink.href = baseUrl + '/releases';
+            }
+            if (issuesLink) {
+                issuesLink.href = baseUrl + '/issues';
+            }
+            if (starCta) {
+                starCta.href = baseUrl;
+            }
+
+            var starsTitle = stats && typeof stats.stars === 'number'
+                ? formatter.format(stats.stars) + ' GitHub stars · Click to view repository'
+                : null;
+            var releaseSuffix = stats && stats.releaseCount > 0
+                ? ' across ' + stats.releaseCount + (stats.releaseCount === 1 ? ' release' : ' releases')
+                : '';
+            var downloadsTitle = stats && typeof stats.downloads === 'number'
+                ? formatter.format(stats.downloads) + ' total downloads' + releaseSuffix
+                : null;
+            var issuesTitle = stats && typeof stats.issues === 'number'
+                ? formatter.format(stats.issues) + (stats.issues === 1 ? ' open issue' : ' open issues') + ' · Click to view or report'
+                : null;
+
+            animateCount(starsEl, stats ? stats.stars : null, {
+                title: starsTitle,
+                delay: 0,
+                fromCache: fromCache,
+                settle: true
+            });
+            animateCount(downloadsEl, stats ? stats.downloads : null, {
+                title: downloadsTitle,
+                delay: 80,
+                fromCache: fromCache,
+                settle: true
+            });
+            animateCount(issuesEl, stats ? stats.issues : null, {
+                title: issuesTitle,
+                delay: 160,
+                fromCache: fromCache,
+                settle: true
+            });
+
+            if (starCountEl && stats && typeof stats.stars === 'number') {
+                starCountEl.hidden = false;
+                animateCount(starCountEl, stats.stars, {
+                    title: starsTitle,
+                    delay: 0,
+                    fromCache: fromCache,
+                    settle: false
+                });
+            } else if (starCountEl) {
+                starCountEl.hidden = true;
+            }
+
+            if (starCta && stats && typeof stats.stars === 'number') {
+                starCta.setAttribute('aria-label', 'Star ' + repo + ' on GitHub (' + formatter.format(stats.stars) + ' stars)');
+            }
+
+            var hasAny = stats && (
+                typeof stats.stars === 'number'
+                || typeof stats.downloads === 'number'
+                || typeof stats.issues === 'number'
+            );
+            if (metaEl && updatedEl && hasAny) {
+                updatedEl.textContent = formatUpdated(savedAt);
+                metaEl.hidden = false;
+            }
+            if (releaseEl && stats && stats.latestTag) {
+                var dateLabel = '';
+                if (stats.latestDate) {
+                    var parsed = new Date(stats.latestDate);
+                    if (!isNaN(parsed.getTime())) {
+                        dateLabel = ' · ' + parsed.toLocaleDateString(undefined, { month: 'short', year: 'numeric' });
+                    }
+                }
+                releaseEl.textContent = stats.latestTag + dateLabel;
+                releaseEl.href = stats.latestUrl || (baseUrl + '/releases');
+                releaseEl.setAttribute('title', 'View release ' + stats.latestTag + ' on GitHub');
+                releaseEl.hidden = false;
+            }
+        }
+
+        function canAnimateNow() {
+            return inView && !document.hidden;
+        }
+
+        function presentStats(stats, fromCache, savedAt) {
+            pendingStats = stats;
+            pendingFromCache = fromCache;
+            pendingSavedAt = savedAt;
+            pendingRender = true;
+            if (canAnimateNow()) {
+                pendingRender = false;
+                renderStats(stats, fromCache, savedAt);
+            }
+        }
+
+        function tryActivate() {
+            if (!isIntersecting || document.hidden) {
+                return;
+            }
+            inView = true;
+            revealBar();
+            if (observer) {
+                observer.disconnect();
+                observer = null;
+            }
+            if (pendingRender && pendingStats) {
+                pendingRender = false;
+                renderStats(pendingStats, pendingFromCache, pendingSavedAt);
+            }
+        }
+
+        function loadStats(forceRefresh) {
+            if (!forceRefresh) {
+                try {
+                    var cachedRaw = window.sessionStorage.getItem(cacheKey);
+                    if (cachedRaw) {
+                        var cached = JSON.parse(cachedRaw);
+                        if (cached && cached.savedAt && Date.now() - cached.savedAt < cacheTtl && cached.data) {
+                            presentStats(cached.data, true, cached.savedAt);
+                            return;
+                        }
+                    }
+                } catch (e) {}
+            }
+
+            var requestStartedAt = Date.now();
+            if (refreshBtn) {
+                if (spinStopTimer) {
+                    window.clearTimeout(spinStopTimer);
+                    spinStopTimer = null;
+                }
+                refreshBtn.disabled = true;
+                if (!reduceMotion) {
+                    refreshBtn.classList.add('is-spinning');
+                }
+            }
+
+            var headers = { Accept: 'application/vnd.github+json' };
+            var repoRequest = fetch('https://api.github.com/repos/' + encodeURIComponent(owner) + '/' + encodeURIComponent(repo), { headers: headers })
+                .then(function (response) {
+                    if (!response.ok) {
+                        throw new Error('repo');
+                    }
+                    return response.json();
+                });
+            var releasesRequest = fetch('https://api.github.com/repos/' + encodeURIComponent(owner) + '/' + encodeURIComponent(repo) + '/releases?per_page=100', { headers: headers })
+                .then(function (response) {
+                    if (!response.ok) {
+                        throw new Error('releases');
+                    }
+                    return response.json();
+                });
+
+            Promise.allSettled([repoRequest, releasesRequest]).then(function (results) {
+                var next = {
+                    stars: null,
+                    issues: null,
+                    downloads: null,
+                    releaseCount: 0,
+                    htmlUrl: null,
+                    latestTag: null,
+                    latestDate: null,
+                    latestUrl: null
+                };
+                var ok = false;
+
+                if (results[0].status === 'fulfilled' && results[0].value) {
+                    var repoData = results[0].value;
+                    next.stars = typeof repoData.stargazers_count === 'number' ? repoData.stargazers_count : null;
+                    next.issues = typeof repoData.open_issues_count === 'number' ? repoData.open_issues_count : null;
+                    next.htmlUrl = typeof repoData.html_url === 'string' ? repoData.html_url : null;
+                    ok = true;
+                }
+
+                if (results[1].status === 'fulfilled' && Array.isArray(results[1].value)) {
+                    var releases = results[1].value;
+                    var totalDownloads = 0;
+                    releases.forEach(function (release) {
+                        if (release && Array.isArray(release.assets)) {
+                            release.assets.forEach(function (asset) {
+                                if (asset && typeof asset.download_count === 'number') {
+                                    totalDownloads += asset.download_count;
+                                }
+                            });
+                        }
+                    });
+                    next.downloads = totalDownloads;
+                    next.releaseCount = releases.length;
+                    var latest = releases.find(function (r) {
+                        return r && !r.draft && !r.prerelease && r.tag_name;
+                    }) || releases.find(function (r) {
+                        return r && !r.draft && r.tag_name;
+                    });
+                    if (latest) {
+                        next.latestTag = latest.tag_name;
+                        next.latestDate = latest.published_at || null;
+                        next.latestUrl = latest.html_url || null;
+                    }
+                    ok = true;
+                }
+
+                var now = Date.now();
+                if (ok) {
+                    try {
+                        window.sessionStorage.setItem(cacheKey, JSON.stringify({
+                            savedAt: now,
+                            data: next
+                        }));
+                    } catch (e) {}
+                }
+
+                if (ok || !pendingStats) {
+                    presentStats(next, false, ok ? now : null);
+                }
+
+                if (refreshBtn) {
+                    var elapsed = Date.now() - requestStartedAt;
+                    var minSpin = reduceMotion ? 0 : 650;
+                    var remaining = minSpin === 0 ? 0 : (minSpin - (elapsed % minSpin)) % minSpin;
+                    var finishSpin = function () {
+                        refreshBtn.classList.remove('is-spinning');
+                        refreshBtn.disabled = false;
+                        spinStopTimer = null;
+                    };
+                    if (remaining > 0) {
+                        spinStopTimer = window.setTimeout(finishSpin, remaining);
+                    } else {
+                        finishSpin();
+                    }
+                }
+            });
+        }
+
+        if (refreshBtn) {
+            refreshBtn.addEventListener('click', function () {
+                loadStats(true);
+            });
+        }
+
+        if (starCta && starLabel) {
+            var defaultStarText = starLabel.textContent;
+            starCta.addEventListener('click', function () {
+                starCta.classList.add('is-clicked');
+                starLabel.textContent = 'Thanks for supporting!';
+                if (starResetTimer) {
+                    window.clearTimeout(starResetTimer);
+                }
+                starResetTimer = window.setTimeout(function () {
+                    starCta.classList.remove('is-clicked');
+                    starLabel.textContent = defaultStarText;
+                }, 3500);
+            });
+        }
+
+        var observer = null;
+        if ('IntersectionObserver' in window && !reduceMotion) {
+            observer = new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
+                    isIntersecting = entry.isIntersecting && entry.intersectionRatio >= 0.35;
+                    if (isIntersecting) {
+                        tryActivate();
+                    }
+                });
+            }, { threshold: [0, 0.35, 0.6] });
+            observer.observe(section);
+            document.addEventListener('visibilitychange', function () {
+                if (!document.hidden && isIntersecting) {
+                    tryActivate();
+                }
+            });
+        } else {
+            isIntersecting = true;
+            if (document.hidden) {
+                document.addEventListener('visibilitychange', function () {
+                    if (!document.hidden) {
+                        tryActivate();
+                    }
+                });
+            } else {
+                inView = true;
+                revealBar();
+            }
+        }
+
+        loadStats(false);
+    })();
+
+    (function initDownloadOsDetect() {
+        var section = document.getElementById('download');
+        if (!section) {
+            return;
+        }
+        var platform = '';
+        if (navigator.userAgentData && typeof navigator.userAgentData.platform === 'string') {
+            platform = navigator.userAgentData.platform.toLowerCase();
+        } else {
+            platform = ((navigator.platform || '') + ' ' + (navigator.userAgent || '')).toLowerCase();
+        }
+        var detected = '';
+        var label = '';
+        if (platform.indexOf('win') !== -1) {
+            detected = 'windows';
+            label = 'Windows';
+        } else if (platform.indexOf('mac') !== -1 || platform.indexOf('darwin') !== -1) {
+            detected = 'macos';
+            label = 'macOS';
+        } else if (platform.indexOf('linux') !== -1 || platform.indexOf('x11') !== -1) {
+            detected = 'linux';
+            label = 'Linux';
+        }
+        if (!detected) {
+            return;
+        }
+        var matchedAny = false;
+        section.querySelectorAll('.download-list').forEach(function (list) {
+            var match = list.querySelector('.download-row[data-os="' + detected + '"]');
+            if (!match) {
+                return;
+            }
+            matchedAny = true;
+            match.classList.add('is-recommended');
+            var strong = match.querySelector('.download-os strong');
+            if (strong && !match.querySelector('.download-rec-badge')) {
+                var wrapper = document.createElement('span');
+                wrapper.className = 'download-os-title';
+                strong.parentNode.insertBefore(wrapper, strong);
+                wrapper.appendChild(strong);
+                var badge = document.createElement('span');
+                badge.className = 'download-rec-badge';
+                badge.textContent = 'Recommended';
+                wrapper.appendChild(badge);
+            }
+            if (list.firstElementChild !== match) {
+                list.insertBefore(match, list.firstElementChild);
+            }
+        });
+        if (matchedAny) {
+            var sub = section.querySelector('.section-sub');
+            if (sub && !section.querySelector('.download-detected-note')) {
+                var note = document.createElement('p');
+                note.className = 'download-detected-note';
+                note.textContent = 'Highlighted the best installer for ' + label + '.';
+                sub.parentNode.appendChild(note);
+            }
+        }
+    })();
+
+    (function initVideoLightbox() {
+        var shots = document.querySelectorAll('.workbench-panel .shot');
+        if (!shots.length) {
+            return;
+        }
+        var overlay = document.createElement('div');
+        overlay.className = 'video-lightbox';
+        overlay.hidden = true;
+        overlay.setAttribute('role', 'dialog');
+        overlay.setAttribute('aria-modal', 'true');
+        overlay.setAttribute('aria-label', 'Expanded demo video');
+
+        var panel = document.createElement('div');
+        panel.className = 'video-lightbox-panel';
+
+        var head = document.createElement('div');
+        head.className = 'video-lightbox-head';
+
+        var caption = document.createElement('span');
+        caption.className = 'video-lightbox-caption';
+
+        var closeBtn = document.createElement('button');
+        closeBtn.type = 'button';
+        closeBtn.className = 'video-lightbox-close';
+        closeBtn.setAttribute('aria-label', 'Close expanded video');
+        closeBtn.textContent = '\u00d7';
+
+        var modalVideo = document.createElement('video');
+        modalVideo.className = 'video-lightbox-video';
+        modalVideo.controls = true;
+        modalVideo.loop = true;
+        modalVideo.muted = true;
+        modalVideo.playsInline = true;
+
+        head.appendChild(caption);
+        head.appendChild(closeBtn);
+        panel.appendChild(head);
+        panel.appendChild(modalVideo);
+        overlay.appendChild(panel);
+        document.body.appendChild(overlay);
+
+        var lastTrigger = null;
+
+        function closeLightbox() {
+            if (overlay.hidden) {
+                return;
+            }
+            modalVideo.pause();
+            modalVideo.removeAttribute('src');
+            modalVideo.load();
+            overlay.hidden = true;
+            document.body.classList.remove('has-lightbox');
+            if (lastTrigger) {
+                lastTrigger.focus();
+                lastTrigger = null;
+            }
+        }
+
+        function openLightbox(shot, video) {
+            var src = video.currentSrc || video.getAttribute('src');
+            if (!src) {
+                return;
+            }
+            lastTrigger = shot;
+            caption.textContent = video.getAttribute('aria-label') || 'Apiro Desktop demo';
+            var poster = video.getAttribute('poster');
+            if (poster) {
+                modalVideo.setAttribute('poster', poster);
+            } else {
+                modalVideo.removeAttribute('poster');
+            }
+            modalVideo.setAttribute('src', src);
+            overlay.hidden = false;
+            document.body.classList.add('has-lightbox');
+            modalVideo.play().catch(function () {});
+            closeBtn.focus();
+        }
+
+        closeBtn.addEventListener('click', closeLightbox);
+        overlay.addEventListener('click', function (event) {
+            if (event.target === overlay) {
+                closeLightbox();
+            }
+        });
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape' && !overlay.hidden) {
+                closeLightbox();
+            }
+        });
+
+        shots.forEach(function (shot) {
+            var video = shot.querySelector('video');
+            if (!video) {
+                return;
+            }
+            shot.classList.add('is-zoomable');
+            shot.setAttribute('role', 'button');
+            shot.setAttribute('tabindex', '0');
+            shot.setAttribute('aria-label', 'Enlarge video: ' + (video.getAttribute('aria-label') || 'demo'));
+
+            var hint = document.createElement('span');
+            hint.className = 'shot-expand-hint';
+            hint.setAttribute('aria-hidden', 'true');
+            hint.innerHTML = '<svg viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg><span>Expand</span>';
+            shot.appendChild(hint);
+
+            shot.addEventListener('click', function () {
+                openLightbox(shot, video);
+            });
+            shot.addEventListener('keydown', function (event) {
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    openLightbox(shot, video);
+                }
+            });
+        });
+    })();
+
+    (function initNavScrollSpy() {
+        var links = Array.prototype.slice.call(document.querySelectorAll('.header-nav a[href*="#"]'));
+        if (!links.length || !('IntersectionObserver' in window)) {
+            return;
+        }
+        var targets = [];
+        links.forEach(function (link) {
+            var href = link.getAttribute('href') || '';
+            var hashIndex = href.indexOf('#');
+            if (hashIndex === -1) {
+                return;
+            }
+            var id = href.slice(hashIndex + 1);
+            var target = id ? document.getElementById(id) : null;
+            if (target) {
+                targets.push({ id: id, link: link, target: target });
+            }
+        });
+        if (!targets.length) {
+            return;
+        }
+        function setActive(activeId) {
+            targets.forEach(function (entry) {
+                var active = entry.id === activeId;
+                entry.link.classList.toggle('is-active', active);
+                if (active) {
+                    entry.link.setAttribute('aria-current', 'location');
+                } else {
+                    entry.link.removeAttribute('aria-current');
+                }
+            });
+        }
+        var visible = {};
+        var spy = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                    visible[entry.target.id] = entry.intersectionRatio;
+                } else {
+                    delete visible[entry.target.id];
+                }
+            });
+            var bestId = '';
+            var bestRatio = 0;
+            Object.keys(visible).forEach(function (id) {
+                if (visible[id] > bestRatio) {
+                    bestRatio = visible[id];
+                    bestId = id;
+                }
+            });
+            if (bestId) {
+                setActive(bestId);
+            } else if (window.scrollY < 260) {
+                setActive('');
+            }
+        }, {
+            rootMargin: '-22% 0px -55% 0px',
+            threshold: [0, 0.15, 0.35, 0.6]
+        });
+        targets.forEach(function (entry) {
+            spy.observe(entry.target);
+        });
+        window.addEventListener('scroll', function () {
+            if (window.scrollY < 260 && Object.keys(visible).length === 0) {
+                setActive('');
+            }
+        }, { passive: true });
     })();
 })();
