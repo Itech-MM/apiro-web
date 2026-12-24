@@ -60,7 +60,7 @@ Get-FileHash .\Apiro-{{appVersion}}-windows-x64.msi -Algorithm SHA256
 > **First launch on macOS & Windows:** Installers are not yet Apple/Microsoft code-signed, so your OS may show a security prompt:
 > - **macOS:** Drag **Apiro** into **Applications**. If macOS shows *"Apiro Not Opened / Apple could not verify..."*, click **Done**, then open **System Settings → Privacy & Security → Open Anyway** (or run `xattr -cr /Applications/Apiro.app` in Terminal).
 > - **Windows:** If Microsoft Defender SmartScreen prompts, click **More info → Run anyway**.
-> - **Windows installer location:** Starting after v1.0.1, the Windows installer installs per-user by default under `%LOCALAPPDATA%` without a directory chooser. Your projects, settings, and history stay in your user profile. If upgrading from an older per-machine install in `Program Files`, uninstall the older copy so you don't have two shortcuts.
+> - **Windows installer location:** Since v1.1.0, the Windows installer installs per-user by default under `%LOCALAPPDATA%` without a directory chooser. Your projects, settings, and history stay in your user profile. If upgrading from an older per-machine install in `Program Files`, uninstall the older copy so you don't have two shortcuts.
 
 ## Quick start
 

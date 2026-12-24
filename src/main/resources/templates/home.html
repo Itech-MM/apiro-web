@@ -15,11 +15,11 @@
         </div>
         <div class="wrap hero-inner">
             <div class="hero-copy">
-                <p class="kicker">The API Orchestration Workbench &middot; v[[${site != null ? site.appVersion() : '1.0.1'}]]</p>
+                <p class="kicker">The API Orchestration Workbench &middot; v[[${site.appVersion()}]]</p>
                 <h1>Test, mock, and script your APIs from one file.</h1>
                 <p class="lead">Send requests, serve local HTTP mocks, and run multi-step scenarios on your machine or in CI. Apiro reads <code>.apiro.json</code>, Postman v2.1, and OpenAPI 3.0—and flags schema drift before it reaches production.</p>
                 <div class="actions">
-                    <a class="button" href="#download">Download v[[${site != null ? site.appVersion() : '1.0.1'}]]</a>
+                    <a class="button" href="#download">Download v[[${site.appVersion()}]]</a>
                     <a class="button secondary" th:href="@{/docs}">Read the docs</a>
                     <a class="text-link" href="#setup">Spring SDK setup &rarr;</a>
                 </div>
@@ -452,10 +452,10 @@ Summary: 2 passed, 1 warning, 0 errors</code></pre>
             <div class="closing-strip">
                 <div>
                     <h2>Try Apiro on your own API</h2>
-                    <p>Download v[[${site != null ? site.appVersion() : '1.0.1'}]], or browse the guides for Desktop, CLI, and the Spring SDK.</p>
+                    <p>Download v[[${site.appVersion()}]], or browse the guides for Desktop, CLI, and the Spring SDK.</p>
                 </div>
                 <div class="actions">
-                    <a class="button" href="#download">Download v[[${site != null ? site.appVersion() : '1.0.1'}]]</a>
+                    <a class="button" href="#download">Download v[[${site.appVersion()}]]</a>
                     <a class="button secondary" th:href="@{/docs}">Read the docs</a>
                     <a class="button secondary" th:if="${site != null}" th:href="${site.releaseUrl()}" target="_blank" rel="noopener noreferrer">GitHub Releases</a>
                     <a class="button secondary" th:if="${site != null}" th:href="${site.sdkRepositoryUrl()}" target="_blank" rel="noopener noreferrer">SDK GitHub</a>
